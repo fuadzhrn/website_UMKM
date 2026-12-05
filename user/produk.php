@@ -35,6 +35,11 @@ include __DIR__ . '/../includes/header.php';
             <button class="btn btn-outline-caramel d-md-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
         </div>
 
+        <?php if (isset($_SESSION['error_keranjang'])) : ?>
+            <div class="alert alert-danger"><?php echo htmlspecialchars($_SESSION['error_keranjang']); ?></div>
+            <?php unset($_SESSION['error_keranjang']); ?>
+        <?php endif; ?>
+
         <div class="mb-4">
             <a href="<?php echo BASE_URL; ?>/user/produk.php" class="btn btn-sm <?php echo $id_kategori == 0 ? 'btn-caramel' : 'btn-outline-caramel'; ?> me-2 mb-2">Semua</a>
             <?php if ($daftar_kategori) : while ($kat = mysqli_fetch_assoc($daftar_kategori)) : ?>
@@ -49,7 +54,7 @@ include __DIR__ . '/../includes/header.php';
                 <?php while ($produk = mysqli_fetch_assoc($result)) : ?>
                     <div class="col-lg-3 col-md-6">
                         <div class="card card-hannasa">
-                            <img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($produk['gambar']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($produk['nama_produk']); ?>" onerror="this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'">
+                            <img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($produk['gambar']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($produk['nama_produk']); ?>" onerror="this.onerror=null; this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'">
                             <div class="card-body">
                                 <span class="badge badge-kategori mb-2"><?php echo htmlspecialchars($produk['nama_kategori']); ?></span>
                                 <h5 class="card-title"><?php echo htmlspecialchars($produk['nama_produk']); ?></h5>

@@ -53,7 +53,7 @@ include __DIR__ . '/../includes/navbar.php';
                 <?php foreach ($produk_unggulan as $produk) : ?>
                     <div class="col-lg-3 col-md-6">
                         <div class="card card-hannasa">
-                            <img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($produk['gambar']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($produk['nama_produk']); ?>" onerror="this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'">
+                            <img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($produk['gambar']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($produk['nama_produk']); ?>" onerror="this.onerror=null; this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'">
                             <div class="card-body">
                                 <span class="badge badge-kategori mb-2"><?php echo htmlspecialchars($produk['nama_kategori']); ?></span>
                                 <h5 class="card-title"><?php echo htmlspecialchars($produk['nama_produk']); ?></h5>

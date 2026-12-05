@@ -27,7 +27,7 @@ include __DIR__ . '/../includes/navbar.php';
             <div class="row g-4 align-items-start">
                 <div class="col-lg-6">
                     <div class="card-hannasa p-2">
-                        <img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($produk['gambar']); ?>" class="img-fluid rounded w-100" style="object-fit:cover; max-height:420px;" alt="<?php echo htmlspecialchars($produk['nama_produk']); ?>" onerror="this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'">
+                        <img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($produk['gambar']); ?>" class="img-fluid rounded w-100" style="object-fit:cover; max-height:420px;" alt="<?php echo htmlspecialchars($produk['nama_produk']); ?>" onerror="this.onerror=null; this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'">
                     </div>
                 </div>
                 <div class="col-lg-6">
@@ -47,9 +47,15 @@ include __DIR__ . '/../includes/navbar.php';
                     <h5>Deskripsi</h5>
                     <p class="text-muted"><?php echo nl2br(htmlspecialchars($produk['deskripsi'])); ?></p>
 
-                    <a href="<?php echo BASE_URL; ?>/auth/login-user.php" class="btn btn-caramel btn-lg mt-2">
-                        <i class="bi bi-cart-plus me-1"></i> Login untuk Beli
-                    </a>
+                    <?php if (isset($_SESSION['id_user']) && $_SESSION['role'] == 'user') : ?>
+                        <a href="<?php echo BASE_URL; ?>/user/produk.php?kategori=<?php echo (int) $produk['id_kategori']; ?>" class="btn btn-caramel btn-lg mt-2">
+                            <i class="bi bi-cart-plus me-1"></i> Beli Sekarang
+                        </a>
+                    <?php elseif (!isset($_SESSION['id_user'])) : ?>
+                        <a href="<?php echo BASE_URL; ?>/auth/login-user.php" class="btn btn-caramel btn-lg mt-2">
+                            <i class="bi bi-cart-plus me-1"></i> Login untuk Beli
+                        </a>
+                    <?php endif; ?>
                     <a href="<?php echo BASE_URL; ?>/public/produk.php" class="btn btn-outline-caramel btn-lg mt-2">Kembali ke Produk</a>
                 </div>
             </div>

@@ -24,10 +24,51 @@ if (!in_array($status_pesanan, $status_valid)) {
     exit;
 }
 
-$stmt = mysqli_prepare($koneksi, "UPDATE pesanan SET status_pesanan = ? WHERE id_pesanan = ?");
-mysqli_stmt_bind_param($stmt, "si", $status_pesanan, $id_pesanan);
-mysqli_stmt_execute($stmt);
+// Ambil status lama pesanan
+$cek = mysqli_prepare($koneksi, "SELECT status_pesanan FROM pesanan WHERE id_pesanan = ?");
+mysqli_stmt_bind_param($cek, "i", $id_pesanan);
+mysqli_stmt_execute($cek);
+$pesanan = mysqli_fetch_assoc(mysqli_stmt_get_result($cek));
 
-$_SESSION['msg_pesanan_admin'] = "Status pesanan berhasil diperbarui menjadi \"$status_pesanan\".";
+if (!$pesanan) {
+    header("Location: " . BASE_URL . "/admin/pesanan.php");
+    exit;
+}
+
+$status_lama = $pesanan['status_pesanan'];
+
+// Pesanan yang sudah dibatalkan bersifat final: stoknya sudah dikembalikan,
+// jadi tidak boleh diaktifkan lagi (pelanggan perlu membuat pesanan baru).
+if ($status_lama == 'Dibatalkan' && $status_pesanan != 'Dibatalkan') {
+    $_SESSION['error_pesanan_admin'] = "Pesanan yang sudah dibatalkan tidak dapat diubah statusnya.";
+    header("Location: " . BASE_URL . "/admin/detail-pesanan.php?id=" . $id_pesanan);
+    exit;
+}
+
+mysqli_begin_transaction($koneksi);
+
+try {
+    $stmt = mysqli_prepare($koneksi, "UPDATE pesanan SET status_pesanan = ? WHERE id_pesanan = ?");
+    mysqli_stmt_bind_param($stmt, "si", $status_pesanan, $id_pesanan);
+    mysqli_stmt_execute($stmt);
+
+    // Jika pesanan baru saja dibatalkan, kembalikan stok produknya
+    // (produk yang sudah dihapus, id_produk = NULL, otomatis dilewati)
+    if ($status_pesanan == 'Dibatalkan' && $status_lama != 'Dibatalkan') {
+        $kembalikan = mysqli_prepare($koneksi, "UPDATE produk p
+                                                JOIN detail_pesanan d ON d.id_produk = p.id_produk
+                                                SET p.stok = p.stok + d.jumlah, p.status = 'tersedia'
+                                                WHERE d.id_pesanan = ?");
+        mysqli_stmt_bind_param($kembalikan, "i", $id_pesanan);
+        mysqli_stmt_execute($kembalikan);
+    }
+
+    mysqli_commit($koneksi);
+    $_SESSION['msg_pesanan_admin'] = "Status pesanan berhasil diperbarui menjadi \"$status_pesanan\".";
+} catch (Exception $e) {
+    mysqli_rollback($koneksi);
+    $_SESSION['error_pesanan_admin'] = "Gagal memperbarui status pesanan.";
+}
+
 header("Location: " . BASE_URL . "/admin/detail-pesanan.php?id=" . $id_pesanan);
 exit;

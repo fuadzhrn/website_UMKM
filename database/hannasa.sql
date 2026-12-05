@@ -65,7 +65,7 @@ CREATE TABLE keranjang (
 -- =========================================================
 CREATE TABLE pesanan (
     id_pesanan INT AUTO_INCREMENT PRIMARY KEY,
-    kode_pesanan VARCHAR(50) NOT NULL,
+    kode_pesanan VARCHAR(50) NOT NULL UNIQUE,
     id_user INT NOT NULL,
     nama_penerima VARCHAR(100),
     no_hp VARCHAR(20),
@@ -111,12 +111,13 @@ INSERT INTO kategori (nama_kategori, deskripsi) VALUES
 ('Paket Hampers', 'Paket kue untuk hadiah dan acara spesial');
 
 -- =========================================================
--- Data dummy: produk
+-- Data produk (disamakan dengan produk asli toko; gambar ada di assets/img/produk/)
 -- =========================================================
 INSERT INTO produk (id_kategori, nama_produk, harga, stok, gambar, deskripsi, status) VALUES
-(1, 'Bika Ambon Original', 45000, 25, 'assets/img/produk/bika-original.jpg', 'Bika Ambon original dengan rasa gula merah khas, lembut dan legit, dibuat dengan resep tradisional.', 'tersedia'),
-(1, 'Bika Ambon Pandan', 48000, 20, 'assets/img/produk/bika-pandan.jpg', 'Bika Ambon dengan aroma pandan alami, warna hijau menarik dan rasa harum yang khas.', 'tersedia'),
-(1, 'Bika Ambon Keju', 52000, 15, 'assets/img/produk/bika-keju.jpg', 'Bika Ambon dengan taburan keju premium di atasnya, perpaduan manis dan gurih.', 'tersedia'),
-(2, 'Cake Coklat Hannasa', 75000, 10, 'assets/img/produk/cake-coklat.jpg', 'Cake coklat lembut dengan lapisan ganache coklat premium, cocok untuk acara spesial.', 'tersedia'),
-(2, 'Cake Keju Hannasa', 80000, 10, 'assets/img/produk/cake-keju.jpg', 'Cake lembut dengan topping keju melimpah, rasa creamy dan gurih.', 'tersedia'),
-(3, 'Paket Hampers Hannasa', 150000, 8, 'assets/img/produk/hampers.jpg', 'Paket hampers berisi kombinasi Bika Ambon dan Cake, cocok untuk hadiah dan acara spesial.', 'tersedia');
+(1, 'Bika Ambon Original', 45000, 9, 'assets/img/produk/1781906054_WhatsAppImage2026-06-18at13.56.51.jpeg', 'lembut,enak, harga pas di dompet', 'tersedia'),
+(2, 'Birthday Cake', 50000, 15, 'assets/img/produk/1781906133_WhatsAppImage2026-06-18at14.01.42.jpeg', '', 'tersedia'),
+(2, 'Dessert', 35000, 10, 'assets/img/produk/1781906173_WhatsAppImage2026-06-18at14.01.421.jpeg', '', 'tersedia'),
+(2, 'Bolu Caramel', 35000, 3, 'assets/img/produk/1781906228_WhatsAppImage2026-06-18at14.01.422.jpeg', '', 'tersedia'),
+(2, 'Fudgy Brownies', 60000, 1, 'assets/img/produk/1781906277_WhatsAppImage2026-06-18at14.01.43.jpeg', '', 'tersedia'),
+(2, 'Brownis Petak', 50000, 4, 'assets/img/produk/1781906313_WhatsAppImage2026-06-18at14.01.431.jpeg', '', 'tersedia'),
+(2, 'Bolu gulung', 30000, 4, 'assets/img/produk/1781906348_WhatsAppImage2026-06-18at14.02.54.jpeg', '', 'tersedia');

@@ -27,6 +27,9 @@ if ($user && password_verify($password, $user['password'])) {
         exit;
     }
 
+    // Ganti ID session setelah login (mencegah session fixation)
+    session_regenerate_id(true);
+
     // Simpan data session
     $_SESSION['id_user'] = $user['id_user'];
     $_SESSION['nama'] = $user['nama'];

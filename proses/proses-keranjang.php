@@ -25,7 +25,7 @@ if ($aksi == 'tambah') {
     $produk = $q_produk ? mysqli_fetch_assoc($q_produk) : null;
 
     if (!$produk || $produk['stok'] < 1) {
-        $_SESSION['msg_keranjang'] = "Produk tidak tersedia atau stok habis.";
+        $_SESSION['error_keranjang'] = "Produk tidak tersedia atau stok habis.";
         header("Location: " . BASE_URL . "/user/produk.php");
         exit;
     }
@@ -59,12 +59,29 @@ if ($aksi == 'tambah') {
         $jumlah = 1;
     }
 
-    // Pastikan item keranjang ini memang milik user yang login
+    // Ambil stok produk dari item keranjang milik user yang login
+    $cek = mysqli_prepare($koneksi, "SELECT p.stok FROM keranjang k JOIN produk p ON k.id_produk = p.id_produk WHERE k.id_keranjang = ? AND k.id_user = ?");
+    mysqli_stmt_bind_param($cek, "ii", $id_keranjang, $id_user);
+    mysqli_stmt_execute($cek);
+    $item = mysqli_fetch_assoc(mysqli_stmt_get_result($cek));
+
+    if (!$item) {
+        header("Location: " . BASE_URL . "/user/keranjang.php");
+        exit;
+    }
+
+    // Jumlah tidak boleh melebihi stok yang tersedia
+    if ($jumlah > $item['stok']) {
+        $jumlah = max(1, (int) $item['stok']);
+        $_SESSION['error_keranjang'] = "Jumlah disesuaikan dengan stok yang tersedia (" . (int) $item['stok'] . ").";
+    } else {
+        $_SESSION['msg_keranjang'] = "Jumlah produk berhasil diperbarui.";
+    }
+
     $stmt = mysqli_prepare($koneksi, "UPDATE keranjang SET jumlah = ? WHERE id_keranjang = ? AND id_user = ?");
     mysqli_stmt_bind_param($stmt, "iii", $jumlah, $id_keranjang, $id_user);
     mysqli_stmt_execute($stmt);
 
-    $_SESSION['msg_keranjang'] = "Jumlah produk berhasil diperbarui.";
     header("Location: " . BASE_URL . "/user/keranjang.php");
     exit;
 

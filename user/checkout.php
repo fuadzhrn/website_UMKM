@@ -45,6 +45,11 @@ include __DIR__ . '/../includes/header.php';
             <button class="btn btn-outline-caramel d-md-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
         </div>
 
+        <?php if (isset($_SESSION['error_keranjang'])) : ?>
+            <div class="alert alert-danger"><?php echo htmlspecialchars($_SESSION['error_keranjang']); ?></div>
+            <?php unset($_SESSION['error_keranjang']); ?>
+        <?php endif; ?>
+
         <?php if (count($items) == 0) : ?>
             <div class="card-hannasa p-4 text-center text-muted">
                 <i class="bi bi-cart-x fs-1 d-block mb-2"></i>

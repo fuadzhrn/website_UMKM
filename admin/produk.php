@@ -68,7 +68,7 @@ include __DIR__ . '/../includes/header.php';
                         <?php if ($result && mysqli_num_rows($result) > 0) : ?>
                             <?php while ($produk = mysqli_fetch_assoc($result)) : ?>
                                 <tr>
-                                    <td><img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($produk['gambar']); ?>" alt="" style="width:60px;height:60px;object-fit:cover;border-radius:8px;" onerror="this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'"></td>
+                                    <td><img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($produk['gambar']); ?>" alt="" style="width:60px;height:60px;object-fit:cover;border-radius:8px;" onerror="this.onerror=null; this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'"></td>
                                     <td><?php echo htmlspecialchars($produk['nama_produk']); ?></td>
                                     <td><?php echo htmlspecialchars($produk['nama_kategori'] ?? '-'); ?></td>
                                     <td>Rp <?php echo number_format($produk['harga'], 0, ',', '.'); ?></td>

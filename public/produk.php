@@ -45,12 +45,15 @@ include __DIR__ . '/../includes/navbar.php';
                 <?php while ($produk = mysqli_fetch_assoc($result)) : ?>
                     <div class="col-lg-3 col-md-6">
                         <div class="card card-hannasa">
-                            <img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($produk['gambar']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($produk['nama_produk']); ?>" onerror="this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'">
+                            <img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($produk['gambar']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($produk['nama_produk']); ?>" onerror="this.onerror=null; this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'">
                             <div class="card-body">
-                                <span class="badge badge-kategori mb-2"><?php echo htmlspecialchars($produk['nama_kategori']); ?></span>
+                                <span class="badge badge-kategori mb-2"><?php echo htmlspecialchars($produk['nama_kategori'] ?? '-'); ?></span>
+                                <?php if ($produk['status'] != 'tersedia' || $produk['stok'] < 1) : ?>
+                                    <span class="badge bg-secondary mb-2">Stok Habis</span>
+                                <?php endif; ?>
                                 <h5 class="card-title"><?php echo htmlspecialchars($produk['nama_produk']); ?></h5>
                                 <p class="card-text text-muted small">
-                                    <?php echo htmlspecialchars(mb_strimwidth($produk['deskripsi'], 0, 70, '...')); ?>
+                                    <?php echo htmlspecialchars(mb_strimwidth($produk['deskripsi'] ?? '', 0, 70, '...')); ?>
                                 </p>
                                 <p class="product-price mb-2">Rp <?php echo number_format($produk['harga'], 0, ',', '.'); ?></p>
                                 <a href="<?php echo BASE_URL; ?>/public/detail-produk.php?id=<?php echo $produk['id_produk']; ?>" class="btn btn-outline-caramel w-100">Lihat Detail</a>

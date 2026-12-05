@@ -21,6 +21,9 @@ $result = mysqli_stmt_get_result($stmt);
 $admin = mysqli_fetch_assoc($result);
 
 if ($admin && password_verify($password, $admin['password'])) {
+    // Ganti ID session setelah login (mencegah session fixation)
+    session_regenerate_id(true);
+
     $_SESSION['id_user'] = $admin['id_user'];
     $_SESSION['nama'] = $admin['nama'];
     $_SESSION['email'] = $admin['email'];

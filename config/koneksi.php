@@ -11,6 +11,10 @@ if (!defined('BASE_URL')) {
     define('BASE_URL', '/nayla');
 }
 
+// Zona waktu toko (WIB). Disamakan antara PHP dan MySQL agar tanggal
+// pada kode pesanan dan kolom tanggal_pesanan selalu konsisten.
+date_default_timezone_set('Asia/Jakarta');
+
 // Konfigurasi database
 $db_host = "localhost";
 $db_user = "root";
@@ -27,6 +31,9 @@ if (!$koneksi) {
 
 // Set karakter encoding menjadi UTF-8
 mysqli_set_charset($koneksi, "utf8mb4");
+
+// Samakan zona waktu sesi MySQL dengan PHP (WIB = UTC+7)
+mysqli_query($koneksi, "SET time_zone = '+07:00'");
 
 // Mulai session jika belum dimulai (dipakai untuk login user/admin)
 if (session_status() === PHP_SESSION_NONE) {

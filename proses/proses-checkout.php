@@ -23,7 +23,7 @@ $alamat_pengiriman = trim($_POST['alamat_pengiriman']);
 $metode_pembayaran = trim($_POST['metode_pembayaran']);
 
 if ($nama_penerima == '' || $no_hp == '' || $alamat_pengiriman == '' || $metode_pembayaran == '') {
-    $_SESSION['msg_keranjang'] = "Semua data pengiriman wajib diisi.";
+    $_SESSION['error_keranjang'] = "Semua data pengiriman wajib diisi.";
     header("Location: " . BASE_URL . "/user/checkout.php");
     exit;
 }
@@ -45,7 +45,7 @@ if ($result) {
 }
 
 if (count($items) == 0) {
-    $_SESSION['msg_keranjang'] = "Keranjang kosong, tidak ada yang bisa di-checkout.";
+    $_SESSION['error_keranjang'] = "Keranjang kosong, tidak ada yang bisa di-checkout.";
     header("Location: " . BASE_URL . "/user/keranjang.php");
     exit;
 }
@@ -53,21 +53,26 @@ if (count($items) == 0) {
 // Pastikan stok masih cukup untuk semua item
 foreach ($items as $item) {
     if ($item['jumlah'] > $item['stok']) {
-        $_SESSION['msg_keranjang'] = "Stok produk \"" . $item['nama_produk'] . "\" tidak cukup.";
+        $_SESSION['error_keranjang'] = "Stok produk \"" . $item['nama_produk'] . "\" tidak cukup.";
         header("Location: " . BASE_URL . "/user/keranjang.php");
         exit;
     }
 }
 
-// Buat kode pesanan otomatis, contoh: HNS-20260618-001
-$tanggal_kode = date('Ymd');
-$q_count = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM pesanan WHERE DATE(tanggal_pesanan) = CURDATE()");
-$urutan = (mysqli_fetch_assoc($q_count)['total'] ?? 0) + 1;
-$kode_pesanan = "HNS-" . $tanggal_kode . "-" . str_pad($urutan, 3, "0", STR_PAD_LEFT);
-
 mysqli_begin_transaction($koneksi);
 
 try {
+    // Buat kode pesanan otomatis, contoh: HNS-20260618-001
+    // Nomor urut diambil dari kode terbesar dengan prefix tanggal yang sama
+    // (bukan COUNT), sehingga tidak bentrok walau ada pesanan yang dihapus.
+    $prefix_kode = "HNS-" . date('Ymd') . "-";
+    $pola_kode = $prefix_kode . "%";
+    $q_urutan = mysqli_prepare($koneksi, "SELECT MAX(CAST(SUBSTRING_INDEX(kode_pesanan, '-', -1) AS UNSIGNED)) AS terakhir FROM pesanan WHERE kode_pesanan LIKE ? FOR UPDATE");
+    mysqli_stmt_bind_param($q_urutan, "s", $pola_kode);
+    mysqli_stmt_execute($q_urutan);
+    $urutan = ((int) (mysqli_fetch_assoc(mysqli_stmt_get_result($q_urutan))['terakhir'] ?? 0)) + 1;
+    $kode_pesanan = $prefix_kode . str_pad($urutan, 3, "0", STR_PAD_LEFT);
+
     $insert_pesanan = mysqli_prepare($koneksi, "INSERT INTO pesanan (kode_pesanan, id_user, nama_penerima, no_hp, alamat_pengiriman, metode_pembayaran, total_harga, status_pesanan) VALUES (?, ?, ?, ?, ?, ?, ?, 'Menunggu Konfirmasi')");
     mysqli_stmt_bind_param($insert_pesanan, "sissssd", $kode_pesanan, $id_user, $nama_penerima, $no_hp, $alamat_pengiriman, $metode_pembayaran, $total_harga);
     if (!mysqli_stmt_execute($insert_pesanan)) {
@@ -107,7 +112,7 @@ try {
 
 } catch (Exception $e) {
     mysqli_rollback($koneksi);
-    $_SESSION['msg_keranjang'] = "Checkout gagal: " . $e->getMessage();
+    $_SESSION['error_keranjang'] = "Checkout gagal: " . $e->getMessage();
     header("Location: " . BASE_URL . "/user/checkout.php");
     exit;
 }

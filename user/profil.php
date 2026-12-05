@@ -19,8 +19,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $alamat = trim($_POST['alamat']);
     $password_baru = trim($_POST['password_baru']);
 
+    // Cek apakah email sudah dipakai akun lain (kolom email bersifat UNIQUE)
+    $cek_email = mysqli_prepare($koneksi, "SELECT id_user FROM users WHERE email = ? AND id_user != ?");
+    mysqli_stmt_bind_param($cek_email, "si", $email, $id_user);
+    mysqli_stmt_execute($cek_email);
+    mysqli_stmt_store_result($cek_email);
+    $email_terpakai = mysqli_stmt_num_rows($cek_email) > 0;
+
     if ($nama == '' || $email == '' || $no_hp == '' || $alamat == '') {
         $pesan_error = "Nama, Email, No. HP, dan Alamat wajib diisi.";
+    } elseif ($email_terpakai) {
+        $pesan_error = "Email sudah digunakan akun lain. Gunakan email lain.";
+    } elseif ($password_baru != '' && strlen($password_baru) < 6) {
+        $pesan_error = "Password baru minimal 6 karakter.";
     } else {
         if ($password_baru != '') {
             // Update termasuk password baru
@@ -33,12 +44,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             mysqli_stmt_bind_param($stmt, "ssssi", $nama, $email, $no_hp, $alamat, $id_user);
         }
 
-        if (mysqli_stmt_execute($stmt)) {
+        try {
+            mysqli_stmt_execute($stmt);
             $_SESSION['nama'] = $nama;
             $_SESSION['email'] = $email;
             $pesan_sukses = "Profil berhasil diperbarui.";
-        } else {
-            $pesan_error = "Gagal memperbarui profil. Email mungkin sudah digunakan.";
+        } catch (mysqli_sql_exception $e) {
+            $pesan_error = "Gagal memperbarui profil. Silakan coba lagi.";
         }
     }
 }
@@ -88,7 +100,7 @@ include __DIR__ . '/../includes/header.php';
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Password Baru</label>
-                    <input type="password" name="password_baru" class="form-control" placeholder="Kosongkan jika tidak ingin mengubah password">
+                    <input type="password" name="password_baru" class="form-control" placeholder="Kosongkan jika tidak ingin mengubah password" minlength="6">
                 </div>
                 <button type="submit" class="btn btn-caramel">Simpan Perubahan</button>
             </form>

@@ -48,16 +48,12 @@ nayla/
 
 ## Catatan Gambar
 
-Folder `assets/img/produk/`, `assets/img/banner/`, `assets/img/logo/`, `assets/img/icon/` sudah disiapkan tapi masih kosong. Path gambar di database mengikuti pola:
+- `assets/img/produk/` berisi foto 7 produk asli toko. Path-nya sudah tercatat di `database/hannasa.sql`, jadi gambar langsung tampil setelah import.
+- `assets/img/produk/placeholder.jpg` dipakai otomatis jika produk tidak punya gambar atau file gambarnya hilang.
+- `assets/img/banner/hero.jpg` adalah gambar hero di beranda dan halaman Tentang.
+- `assets/img/logo/logo.jpg` adalah logo (navbar, sidebar, footer, favicon).
 
-- `assets/img/produk/bika-original.jpg`
-- `assets/img/produk/bika-pandan.jpg`
-- `assets/img/produk/bika-keju.jpg`
-- `assets/img/produk/cake-coklat.jpg`
-- `assets/img/produk/cake-keju.jpg`
-- `assets/img/produk/hampers.jpg`
-
-Silakan masukkan gambar secara manual ke folder tersebut dengan nama file yang sama. Admin juga bisa mengunggah gambar produk baru langsung lewat halaman **Tambah Produk** / **Edit Produk**, yang otomatis tersimpan ke `assets/img/produk/`.
+Admin bisa mengunggah gambar produk baru lewat halaman **Tambah Produk** / **Edit Produk** (format jpg/jpeg/png/webp), yang otomatis tersimpan ke `assets/img/produk/`.
 
 ## Fitur Utama
 

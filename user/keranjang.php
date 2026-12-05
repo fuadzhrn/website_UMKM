@@ -45,6 +45,10 @@ include __DIR__ . '/../includes/header.php';
             <div class="alert alert-success alert-auto-close"><?php echo htmlspecialchars($_SESSION['msg_keranjang']); ?></div>
             <?php unset($_SESSION['msg_keranjang']); ?>
         <?php endif; ?>
+        <?php if (isset($_SESSION['error_keranjang'])) : ?>
+            <div class="alert alert-danger"><?php echo htmlspecialchars($_SESSION['error_keranjang']); ?></div>
+            <?php unset($_SESSION['error_keranjang']); ?>
+        <?php endif; ?>
 
         <div class="row g-4">
             <div class="col-lg-8">
@@ -66,7 +70,7 @@ include __DIR__ . '/../includes/header.php';
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center gap-2">
-                                                    <img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($item['gambar']); ?>" class="cart-item-img" alt="<?php echo htmlspecialchars($item['nama_produk']); ?>" onerror="this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'">
+                                                    <img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($item['gambar']); ?>" class="cart-item-img" alt="<?php echo htmlspecialchars($item['nama_produk']); ?>" onerror="this.onerror=null; this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'">
                                                     <span><?php echo htmlspecialchars($item['nama_produk']); ?></span>
                                                 </div>
                                             </td>

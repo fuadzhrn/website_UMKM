@@ -85,7 +85,7 @@ include __DIR__ . '/../includes/header.php';
 
                 <div class="mb-3">
                     <label class="form-label">Gambar Saat Ini</label><br>
-                    <img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($produk['gambar']); ?>" style="width:120px;height:120px;object-fit:cover;border-radius:8px;" onerror="this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'">
+                    <img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($produk['gambar']); ?>" style="width:120px;height:120px;object-fit:cover;border-radius:8px;" onerror="this.onerror=null; this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'">
                 </div>
 
                 <div class="mb-3">

@@ -558,7 +558,8 @@ a {
 /* =========================================================
    Misc
    ========================================================= */
-.badge-status-menunggu { background-color: #f0ad4e; }
+.badge-status-menunggu,
+.badge-status-menunggukonfirmasi { background-color: #f0ad4e; }
 .badge-status-diproses { background-color: #5bc0de; }
 .badge-status-dikirim { background-color: #428bca; }
 .badge-status-selesai { background-color: #5cb85c; }

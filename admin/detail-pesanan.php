@@ -42,6 +42,10 @@ include __DIR__ . '/../includes/header.php';
             <div class="alert alert-success alert-auto-close"><?php echo htmlspecialchars($_SESSION['msg_pesanan_admin']); ?></div>
             <?php unset($_SESSION['msg_pesanan_admin']); ?>
         <?php endif; ?>
+        <?php if (isset($_SESSION['error_pesanan_admin'])) : ?>
+            <div class="alert alert-danger"><?php echo htmlspecialchars($_SESSION['error_pesanan_admin']); ?></div>
+            <?php unset($_SESSION['error_pesanan_admin']); ?>
+        <?php endif; ?>
 
         <div class="row g-4">
             <div class="col-lg-7">
@@ -89,6 +93,9 @@ include __DIR__ . '/../includes/header.php';
 
                 <div class="card-hannasa p-4">
                     <h5 class="mb-3">Update Status Pesanan</h5>
+                    <?php if ($pesanan['status_pesanan'] == 'Dibatalkan') : ?>
+                        <p class="text-muted mb-0"><i class="bi bi-info-circle me-1"></i>Pesanan ini sudah dibatalkan dan stoknya telah dikembalikan. Status tidak dapat diubah lagi.</p>
+                    <?php else : ?>
                     <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-pesanan.php">
                         <input type="hidden" name="id_pesanan" value="<?php echo $pesanan['id_pesanan']; ?>">
                         <div class="mb-3">
@@ -100,6 +107,7 @@ include __DIR__ . '/../includes/header.php';
                         </div>
                         <button type="submit" class="btn btn-caramel w-100">Simpan Status</button>
                     </form>
+                    <?php endif; ?>
                 </div>
 
                 <a href="<?php echo BASE_URL; ?>/admin/pesanan.php" class="btn btn-outline-caramel w-100 mt-3">

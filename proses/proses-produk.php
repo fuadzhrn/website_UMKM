@@ -46,7 +46,7 @@ if ($aksi == 'tambah') {
     $id_kategori = (int) $_POST['id_kategori'];
     $harga = (float) $_POST['harga'];
     $stok = (int) $_POST['stok'];
-    $status = $_POST['status'];
+    $status = ($_POST['status'] ?? '') == 'habis' ? 'habis' : 'tersedia';
     $deskripsi = trim($_POST['deskripsi']);
 
     if ($nama_produk == '' || $id_kategori == 0) {
@@ -79,7 +79,7 @@ if ($aksi == 'tambah') {
     $id_kategori = (int) $_POST['id_kategori'];
     $harga = (float) $_POST['harga'];
     $stok = (int) $_POST['stok'];
-    $status = $_POST['status'];
+    $status = ($_POST['status'] ?? '') == 'habis' ? 'habis' : 'tersedia';
     $deskripsi = trim($_POST['deskripsi']);
     $gambar_lama = $_POST['gambar_lama'];
 
