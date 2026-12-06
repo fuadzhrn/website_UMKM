@@ -32,6 +32,14 @@ include __DIR__ . '/../includes/header.php';
             <button class="btn btn-outline-caramel d-md-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
         </div>
 
+        <?php if ($jml_perlu_verifikasi > 0) : ?>
+            <!-- Pengingat verifikasi (jumlah dihitung di sidebar-admin.php) -->
+            <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span><i class="bi bi-shield-exclamation me-1"></i> Ada <strong><?php echo $jml_perlu_verifikasi; ?> pembayaran</strong> yang menunggu verifikasi.</span>
+                <a href="<?php echo BASE_URL; ?>/admin/pesanan.php?pembayaran=verifikasi" class="btn btn-sm btn-caramel">Verifikasi Sekarang</a>
+            </div>
+        <?php endif; ?>
+
         <div class="row g-4 mb-4">
             <div class="col-md-6 col-lg-3">
                 <div class="stat-card">
@@ -80,10 +88,10 @@ include __DIR__ . '/../includes/header.php';
                         <?php if ($q_terbaru && mysqli_num_rows($q_terbaru) > 0) : ?>
                             <?php while ($p = mysqli_fetch_assoc($q_terbaru)) : ?>
                                 <tr>
-                                    <td><?php echo htmlspecialchars($p['kode_pesanan']); ?></td>
+                                    <td><a href="<?php echo BASE_URL; ?>/admin/detail-pesanan.php?id=<?php echo $p['id_pesanan']; ?>" class="fw-semibold"><?php echo htmlspecialchars($p['kode_pesanan']); ?></a></td>
                                     <td><?php echo htmlspecialchars($p['nama_pelanggan']); ?></td>
-                                    <td><?php echo date('d M Y', strtotime($p['tanggal_pesanan'])); ?></td>
-                                    <td>Rp <?php echo number_format($p['total_harga'], 0, ',', '.'); ?></td>
+                                    <td class="text-nowrap"><?php echo tanggal_indo($p['tanggal_pesanan'], false); ?></td>
+                                    <td class="text-nowrap"><?php echo rupiah($p['total_harga']); ?></td>
                                     <td><span class="badge text-white badge-status-<?php echo strtolower(str_replace(' ', '', $p['status_pesanan'])); ?>"><?php echo htmlspecialchars($p['status_pesanan']); ?></span></td>
                                 </tr>
                             <?php endwhile; ?>

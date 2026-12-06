@@ -1,0 +1,3 @@
+# Bukti pembayaran yang diunggah pelanggan (data pribadi, jangan masuk git)
+assets/img/bukti/*
+!assets/img/bukti/.htaccess

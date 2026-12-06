@@ -8,6 +8,15 @@ if (!defined('BASE_URL')) {
     define('BASE_URL', '/nayla');
 }
 $current_page = basename($_SERVER['PHP_SELF']);
+
+// Jumlah pesanan yang masih perlu dibayar (ditampilkan sebagai angka di menu)
+$jml_perlu_bayar = 0;
+if (isset($koneksi, $_SESSION['id_user'])) {
+    $q_bayar = mysqli_prepare($koneksi, "SELECT COUNT(*) AS total FROM pesanan WHERE id_user = ? AND status_pesanan <> 'Dibatalkan' AND status_pembayaran IN ('Belum Bayar', 'Ditolak')");
+    mysqli_stmt_bind_param($q_bayar, "i", $_SESSION['id_user']);
+    mysqli_stmt_execute($q_bayar);
+    $jml_perlu_bayar = (int) (mysqli_fetch_assoc(mysqli_stmt_get_result($q_bayar))['total'] ?? 0);
+}
 ?>
 <aside class="sidebar-hannasa">
     <a href="<?php echo BASE_URL; ?>/user/dashboard.php" class="sidebar-brand">
@@ -29,8 +38,11 @@ $current_page = basename($_SERVER['PHP_SELF']);
         <a class="nav-link <?php echo $current_page == 'checkout.php' ? 'active' : ''; ?>" href="<?php echo BASE_URL; ?>/user/checkout.php">
             <i class="bi bi-credit-card"></i> Checkout
         </a>
-        <a class="nav-link <?php echo $current_page == 'pesanan.php' ? 'active' : ''; ?>" href="<?php echo BASE_URL; ?>/user/pesanan.php">
+        <a class="nav-link <?php echo in_array($current_page, ['pesanan.php', 'detail-pesanan.php']) ? 'active' : ''; ?>" href="<?php echo BASE_URL; ?>/user/pesanan.php">
             <i class="bi bi-receipt"></i> Pesanan Saya
+            <?php if ($jml_perlu_bayar > 0) : ?>
+                <span class="sidebar-badge" title="Pesanan menunggu pembayaran"><?php echo $jml_perlu_bayar; ?></span>
+            <?php endif; ?>
         </a>
         <a class="nav-link <?php echo $current_page == 'profil.php' ? 'active' : ''; ?>" href="<?php echo BASE_URL; ?>/user/profil.php">
             <i class="bi bi-person-circle"></i> Profil Saya

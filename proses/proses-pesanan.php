@@ -25,7 +25,7 @@ if (!in_array($status_pesanan, $status_valid)) {
 }
 
 // Ambil status lama pesanan
-$cek = mysqli_prepare($koneksi, "SELECT status_pesanan FROM pesanan WHERE id_pesanan = ?");
+$cek = mysqli_prepare($koneksi, "SELECT status_pesanan, status_pembayaran FROM pesanan WHERE id_pesanan = ?");
 mysqli_stmt_bind_param($cek, "i", $id_pesanan);
 mysqli_stmt_execute($cek);
 $pesanan = mysqli_fetch_assoc(mysqli_stmt_get_result($cek));
@@ -41,6 +41,20 @@ $status_lama = $pesanan['status_pesanan'];
 // jadi tidak boleh diaktifkan lagi (pelanggan perlu membuat pesanan baru).
 if ($status_lama == 'Dibatalkan' && $status_pesanan != 'Dibatalkan') {
     $_SESSION['error_pesanan_admin'] = "Pesanan yang sudah dibatalkan tidak dapat diubah statusnya.";
+    header("Location: " . BASE_URL . "/admin/detail-pesanan.php?id=" . $id_pesanan);
+    exit;
+}
+
+// Aturan pembayaran: pesanan Transfer/E-Wallet baru boleh diproses setelah Lunas.
+// (COD boleh langsung diproses; membatalkan pesanan selalu boleh.)
+if (in_array($status_pesanan, ['Diproses', 'Dikirim', 'Selesai']) && !pembayaran_beres($pesanan['status_pembayaran'])) {
+    $_SESSION['error_pesanan_admin'] = "Pesanan belum bisa diproses karena pembayaran belum Lunas (status pembayaran: " . label_pembayaran($pesanan['status_pembayaran']) . ").";
+    header("Location: " . BASE_URL . "/admin/detail-pesanan.php?id=" . $id_pesanan);
+    exit;
+}
+
+// Tidak ada perubahan, tidak perlu disimpan
+if ($status_pesanan == $status_lama) {
     header("Location: " . BASE_URL . "/admin/detail-pesanan.php?id=" . $id_pesanan);
     exit;
 }
@@ -62,6 +76,16 @@ try {
         mysqli_stmt_bind_param($kembalikan, "i", $id_pesanan);
         mysqli_stmt_execute($kembalikan);
     }
+
+    // Catat ke riwayat untuk tracking pesanan
+    $keterangan = [
+        'Menunggu Konfirmasi' => 'Status dikembalikan ke Menunggu Konfirmasi',
+        'Diproses'            => 'Pesanan diproses',
+        'Dikirim'             => 'Pesanan dikirim',
+        'Selesai'             => 'Pesanan selesai',
+        'Dibatalkan'          => 'Pesanan dibatalkan admin, stok dikembalikan',
+    ][$status_pesanan];
+    catat_riwayat($koneksi, $id_pesanan, $status_pesanan, $keterangan);
 
     mysqli_commit($koneksi);
     $_SESSION['msg_pesanan_admin'] = "Status pesanan berhasil diperbarui menjadi \"$status_pesanan\".";

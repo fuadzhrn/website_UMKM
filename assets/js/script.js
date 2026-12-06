@@ -13,16 +13,59 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Tutup alert otomatis setelah beberapa detik
+    // Pesan sukses (.alert-auto-close) ditampilkan sebagai toast di pojok kanan atas,
+    // lalu hilang otomatis setelah beberapa detik
     var autoAlerts = document.querySelectorAll(".alert-auto-close");
-    autoAlerts.forEach(function (alert) {
-        setTimeout(function () {
-            alert.classList.remove("show");
-            alert.classList.add("fade");
+    if (autoAlerts.length > 0) {
+        var wadahToast = document.createElement("div");
+        wadahToast.className = "toast-hannasa";
+        wadahToast.setAttribute("role", "status");
+        wadahToast.setAttribute("aria-live", "polite");
+        document.body.appendChild(wadahToast);
+
+        autoAlerts.forEach(function (alert) {
+            wadahToast.appendChild(alert);
             setTimeout(function () {
-                alert.remove();
-            }, 500);
-        }, 3000);
+                alert.classList.add("keluar");
+                setTimeout(function () {
+                    alert.remove();
+                }, 500);
+            }, 4500);
+        });
+    }
+
+    // Pratinjau gambar untuk input file yang punya atribut data-preview="idGambar"
+    document.querySelectorAll("input[type=file][data-preview]").forEach(function (input) {
+        input.addEventListener("change", function () {
+            var preview = document.getElementById(input.getAttribute("data-preview"));
+            var file = input.files[0];
+            if (!preview || !file) {
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                preview.classList.remove("d-none");
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+
+    // Tombol "Salin" nomor rekening
+    document.querySelectorAll(".btn-salin").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var target = document.getElementById(btn.getAttribute("data-target"));
+            if (!target || !navigator.clipboard) {
+                return;
+            }
+            navigator.clipboard.writeText(target.textContent.trim()).then(function () {
+                var teksAsli = btn.innerHTML;
+                btn.innerHTML = '<i class="bi bi-check2"></i> Tersalin';
+                setTimeout(function () {
+                    btn.innerHTML = teksAsli;
+                }, 2000);
+            });
+        });
     });
 
     // Konfirmasi sebelum hapus data (produk, user, dll)

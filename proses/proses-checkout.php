@@ -28,6 +28,16 @@ if ($nama_penerima == '' || $no_hp == '' || $alamat_pengiriman == '' || $metode_
     exit;
 }
 
+// Metode pembayaran harus salah satu yang tersedia
+if (!in_array($metode_pembayaran, daftar_metode_pembayaran())) {
+    $_SESSION['error_keranjang'] = "Metode pembayaran tidak valid.";
+    header("Location: " . BASE_URL . "/user/checkout.php");
+    exit;
+}
+
+// COD langsung berstatus 'COD', Transfer/E-Wallet harus upload bukti dulu
+$status_pembayaran = status_pembayaran_awal($metode_pembayaran);
+
 // Ambil isi keranjang user beserta harga & stok terbaru dari tabel produk
 $query = "SELECT k.id_produk, k.jumlah, p.nama_produk, p.harga, p.stok
           FROM keranjang k
@@ -73,12 +83,15 @@ try {
     $urutan = ((int) (mysqli_fetch_assoc(mysqli_stmt_get_result($q_urutan))['terakhir'] ?? 0)) + 1;
     $kode_pesanan = $prefix_kode . str_pad($urutan, 3, "0", STR_PAD_LEFT);
 
-    $insert_pesanan = mysqli_prepare($koneksi, "INSERT INTO pesanan (kode_pesanan, id_user, nama_penerima, no_hp, alamat_pengiriman, metode_pembayaran, total_harga, status_pesanan) VALUES (?, ?, ?, ?, ?, ?, ?, 'Menunggu Konfirmasi')");
-    mysqli_stmt_bind_param($insert_pesanan, "sissssd", $kode_pesanan, $id_user, $nama_penerima, $no_hp, $alamat_pengiriman, $metode_pembayaran, $total_harga);
+    $insert_pesanan = mysqli_prepare($koneksi, "INSERT INTO pesanan (kode_pesanan, id_user, nama_penerima, no_hp, alamat_pengiriman, metode_pembayaran, status_pembayaran, total_harga, status_pesanan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Menunggu Konfirmasi')");
+    mysqli_stmt_bind_param($insert_pesanan, "sisssssd", $kode_pesanan, $id_user, $nama_penerima, $no_hp, $alamat_pengiriman, $metode_pembayaran, $status_pembayaran, $total_harga);
     if (!mysqli_stmt_execute($insert_pesanan)) {
         throw new Exception("Gagal membuat pesanan.");
     }
     $id_pesanan = mysqli_insert_id($koneksi);
+
+    // Catat langkah pertama tracking pesanan
+    catat_riwayat($koneksi, $id_pesanan, 'Menunggu Konfirmasi', 'Pesanan dibuat oleh pelanggan');
 
     foreach ($items as $item) {
         $subtotal = $item['harga'] * $item['jumlah'];
@@ -107,7 +120,11 @@ try {
     mysqli_commit($koneksi);
 
     $_SESSION['msg_pesanan'] = "Pesanan berhasil dibuat dengan kode $kode_pesanan.";
-    header("Location: " . BASE_URL . "/user/pesanan.php");
+    if ($status_pembayaran == 'Belum Bayar') {
+        $_SESSION['msg_pesanan'] .= " Silakan selesaikan pembayaran dan unggah buktinya.";
+    }
+    // Arahkan ke halaman detail pesanan (tracking + pembayaran)
+    header("Location: " . BASE_URL . "/user/detail-pesanan.php?id=" . $id_pesanan);
     exit;
 
 } catch (Exception $e) {

@@ -471,6 +471,7 @@ a {
 
 .main-content {
     flex-grow: 1;
+    min-width: 0; /* agar tabel lebar tidak mendorong halaman melebar ke samping */
     padding: 2rem;
 }
 
@@ -558,12 +559,13 @@ a {
 /* =========================================================
    Misc
    ========================================================= */
+/* Warna badge status dibuat lebih gelap agar teks putih tetap terbaca */
 .badge-status-menunggu,
-.badge-status-menunggukonfirmasi { background-color: #f0ad4e; }
-.badge-status-diproses { background-color: #5bc0de; }
-.badge-status-dikirim { background-color: #428bca; }
-.badge-status-selesai { background-color: #5cb85c; }
-.badge-status-dibatalkan { background-color: #d9534f; }
+.badge-status-menunggukonfirmasi { background-color: #9A5B00; }
+.badge-status-diproses { background-color: #0E7490; }
+.badge-status-dikirim { background-color: #2A64A8; }
+.badge-status-selesai { background-color: #2E7D32; }
+.badge-status-dibatalkan { background-color: #B3261E; }
 
 .page-banner {
     background-color: var(--color-caramel);
@@ -601,4 +603,265 @@ a {
     .hero-section h1 {
         font-size: 2rem;
     }
+}
+
+/* =========================================================
+   UPGRADE TAHAP 1: Pembayaran & Tracking Pesanan
+   ========================================================= */
+
+/* Kartu konten (tidak ikut efek naik saat hover seperti kartu produk) */
+.card-hannasa.card-static,
+.card-hannasa.card-static:hover {
+    transform: none;
+    height: auto;
+    box-shadow: 0 4px 14px rgba(62, 39, 35, 0.06);
+}
+
+/* Badge status pembayaran: latar lembut + teks gelap */
+.badge-bayar { font-weight: 600; padding: 0.45em 0.9em; border-radius: 30px; }
+.badge-bayar-belum    { background-color: #FCE9C8; color: #6B4200; }
+.badge-bayar-menunggu { background-color: #DCEBF7; color: #1B4F7A; }
+.badge-bayar-lunas    { background-color: #DCEFD9; color: #24622A; }
+.badge-bayar-ditolak  { background-color: #F9DEDB; color: #7A1D15; }
+.badge-bayar-cod      { background-color: #EFE4D8; color: #5A3A22; }
+
+/* Badge pembayaran di judul halaman detail dibuat lebih besar */
+.topbar-hannasa .badge { font-size: 0.85rem; padding: 0.6em 1.1em; border-radius: 30px; }
+
+/* Link teks di area dashboard memakai warna karamel (bukan biru bawaan Bootstrap) */
+.main-content a:not(.btn) { color: var(--color-caramel-dark); }
+.main-content a:not(.btn):hover { color: var(--color-dark-brown); }
+
+/* Kartu "gambar/ikon + teks" di detail pesanan tetap berdampingan */
+.kartu-berdampingan { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; }
+.kartu-berdampingan > .isi { flex: 1 1 260px; min-width: 0; }
+
+/* Tombol kecil di dalam tabel dibuat ringkas agar kolom Aksi tidak terpotong */
+.table-hannasa .btn-sm { padding: 0.3rem 0.9rem; font-size: 0.85rem; }
+
+/* Angka notifikasi di menu sidebar */
+.sidebar-hannasa .nav-link {
+    display: flex;
+    align-items: center;
+}
+.sidebar-badge {
+    margin-left: auto;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 12px;
+    background-color: var(--color-gold);
+    color: var(--color-dark-brown);
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.badge-gold-count {
+    background-color: var(--color-gold);
+    color: var(--color-dark-brown);
+}
+
+/* Tracking pesanan (Pesanan Dibuat -> ... -> Selesai) */
+.tracking-steps {
+    list-style: none;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.tracking-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.4rem;
+    padding: 0 4px;
+}
+/* Garis penghubung antar langkah */
+.tracking-step::before {
+    content: "";
+    position: absolute;
+    top: 21px;
+    left: -50%;
+    width: 100%;
+    height: 4px;
+    background-color: #E3D3C3;
+    z-index: 0;
+}
+.tracking-step:first-child::before { display: none; }
+.tracking-step.selesai::before,
+.tracking-step.aktif::before { background-color: var(--color-caramel-dark); }
+
+.tracking-circle {
+    position: relative;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    background-color: #EFE4D8;
+    color: #6D5B4D;
+}
+.tracking-step.selesai .tracking-circle {
+    background-color: var(--color-caramel-dark);
+    color: var(--color-white);
+    font-size: 1.3rem;
+}
+.tracking-step.aktif .tracking-circle {
+    background-color: var(--color-white);
+    border: 3px solid var(--color-caramel-dark);
+    color: var(--color-caramel-dark);
+    box-shadow: 0 0 0 6px rgba(139, 90, 56, 0.12);
+}
+.tracking-label { font-weight: 600; font-size: 0.92rem; color: #6D5B4D; }
+.tracking-step.selesai .tracking-label,
+.tracking-step.aktif .tracking-label { color: var(--color-dark-brown); }
+.tracking-info { font-size: 0.78rem; color: #6D5B4D; }
+
+.tracking-note {
+    background-color: var(--color-cream);
+    border-radius: 12px;
+    padding: 0.8rem 1.1rem;
+    font-size: 0.92rem;
+}
+
+/* Pembayaran */
+.total-bayar {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.6rem;
+    color: var(--color-caramel-dark);
+}
+.rekening-box {
+    border: 1px solid #EADBCB;
+    border-radius: 12px;
+    padding: 0.9rem 1.1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+.rekening-nomor {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 0.5px;
+}
+.upload-box {
+    border: 2px dashed #C9A876;
+    border-radius: 14px;
+    background-color: #FFFBF5;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.3rem;
+}
+.upload-box > .bi {
+    font-size: 2.2rem;
+    color: var(--color-caramel-dark);
+}
+.preview-bukti { max-width: 220px; max-height: 260px; object-fit: contain; }
+.bukti-thumb {
+    width: 140px;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid #EADBCB;
+}
+.bukti-besar {
+    width: 100%;
+    max-height: 340px;
+    object-fit: contain;
+    background-color: #F1E3D6;
+    border-radius: 14px;
+    border: 1px solid #EADBCB;
+    cursor: zoom-in;
+}
+.icon-lunas {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: #DCEFD9;
+    color: #24622A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    flex-shrink: 0;
+}
+.icon-lunas.icon-cod { background-color: #EFE4D8; color: #5A3A22; }
+
+.panel-verifikasi { border-top: 5px solid var(--color-gold); }
+.row-perlu-cek > td { background-color: #FFF8EC; }
+
+/* Riwayat pesanan */
+.riwayat-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.1rem;
+    border-left: 2px solid #EADBCB;
+}
+.riwayat-list li {
+    position: relative;
+    padding: 0 0 0.9rem 0.4rem;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.92rem;
+}
+.riwayat-list li::before {
+    content: "";
+    position: absolute;
+    left: -1.52rem;
+    top: 0.35rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--color-caramel-dark);
+    border: 2px solid var(--color-white);
+}
+.riwayat-waktu { font-size: 0.78rem; color: #6D5B4D; }
+
+/* Notifikasi toast (pesan sukses muncul di pojok kanan atas) */
+.toast-hannasa {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: min(380px, calc(100vw - 40px));
+}
+.toast-hannasa .alert {
+    margin: 0;
+    border: none;
+    border-left: 5px solid #2E7D32;
+    box-shadow: 0 10px 26px rgba(62, 39, 35, 0.18);
+    animation: toastMasuk 0.35s ease;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.toast-hannasa .alert.keluar {
+    opacity: 0;
+    transform: translateX(30px);
+}
+@keyframes toastMasuk {
+    from { opacity: 0; transform: translateX(30px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 576px) {
+    .tracking-label { font-size: 0.75rem; }
+    .tracking-info { display: none; }
+    .tracking-circle { width: 36px; height: 36px; }
+    .tracking-step::before { top: 17px; }
 }

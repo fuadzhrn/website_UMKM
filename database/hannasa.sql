@@ -71,10 +71,27 @@ CREATE TABLE pesanan (
     no_hp VARCHAR(20),
     alamat_pengiriman TEXT,
     metode_pembayaran VARCHAR(50),
+    status_pembayaran ENUM('Belum Bayar','Menunggu Verifikasi','Lunas','Ditolak','COD') NOT NULL DEFAULT 'Belum Bayar',
+    bukti_pembayaran VARCHAR(255) NULL,
+    catatan_pembayaran TEXT NULL,
+    tanggal_bayar DATETIME NULL,
+    tanggal_verifikasi DATETIME NULL,
     total_harga DECIMAL(12,2) NOT NULL DEFAULT 0,
     status_pesanan ENUM('Menunggu Konfirmasi','Diproses','Dikirim','Selesai','Dibatalkan') DEFAULT 'Menunggu Konfirmasi',
     tanggal_pesanan TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
+);
+
+-- =========================================================
+-- Tabel: riwayat_pesanan (tracking perubahan status pesanan)
+-- =========================================================
+CREATE TABLE riwayat_pesanan (
+    id_riwayat INT AUTO_INCREMENT PRIMARY KEY,
+    id_pesanan INT NOT NULL,
+    status VARCHAR(50) NOT NULL,
+    keterangan VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_pesanan) REFERENCES pesanan(id_pesanan) ON DELETE CASCADE
 );
 
 -- =========================================================

@@ -39,4 +39,7 @@ mysqli_query($koneksi, "SET time_zone = '+07:00'");
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
+// Fungsi bantu (format rupiah, badge status, riwayat pesanan, dll)
+require_once __DIR__ . '/../includes/fungsi.php';
 ?>

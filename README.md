@@ -55,10 +55,18 @@ nayla/
 
 Admin bisa mengunggah gambar produk baru lewat halaman **Tambah Produk** / **Edit Produk** (format jpg/jpeg/png/webp), yang otomatis tersimpan ke `assets/img/produk/`.
 
+## Upgrade Tahap 1: Pembayaran & Tracking Pesanan
+
+- **Database lama** (sudah pernah import `hannasa.sql` sebelum upgrade): jalankan `database/upgrade-tahap1.sql` sekali lewat phpMyAdmin (tab SQL). Instalasi baru cukup import `hannasa.sql`.
+- **Rekening toko** yang tampil ke pelanggan diatur di `config/pembayaran.php`. Ganti nilai `[NAMA BANK]`, `[NOMOR REKENING]`, dan seterusnya dengan data asli.
+- Bukti pembayaran tersimpan di `assets/img/bukti/` dengan nama acak. Folder ini tidak ikut ke git dan diproteksi `.htaccess`.
+
+Alur: pelanggan checkout (Transfer/E-Wallet) → unggah bukti di halaman **Detail Pesanan** → admin **Terima** (pesanan otomatis Diproses) atau **Tolak** dengan alasan (pelanggan unggah ulang). Pesanan Transfer/E-Wallet tidak bisa diproses sebelum pembayaran Lunas; COD bisa langsung diproses. Setiap perubahan tercatat di tabel `riwayat_pesanan` dan tampil sebagai tracking.
+
 ## Fitur Utama
 
 **Pengunjung**: beranda, daftar produk, detail produk, tentang, kontak, login/register user, login admin.
 
-**Pelanggan (setelah login)**: dashboard, lihat produk, tambah ke keranjang, kelola keranjang, checkout, riwayat pesanan, edit profil.
+**Pelanggan (setelah login)**: dashboard, lihat produk, tambah ke keranjang, kelola keranjang, checkout, riwayat pesanan, **detail pesanan dengan tracking status & upload bukti pembayaran**, edit profil.
 
-**Admin (setelah login)**: dashboard statistik, CRUD produk (dengan upload gambar), kelola & filter pesanan beserta update status, kelola status user (aktif/nonaktif).
+**Admin (setelah login)**: dashboard statistik, CRUD produk (dengan upload gambar), kelola & filter pesanan beserta update status, **verifikasi bukti pembayaran (terima/tolak) dengan notifikasi jumlah yang perlu dicek**, kelola status user (aktif/nonaktif).
