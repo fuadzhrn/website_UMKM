@@ -3,18 +3,7 @@ require_once __DIR__ . '/../config/koneksi.php';
 
 $page_title = "Produk";
 
-// Filter berdasarkan kategori (opsional, lewat ?kategori=id)
-$id_kategori = isset($_GET['kategori']) ? (int) $_GET['kategori'] : 0;
-
-$query = "SELECT p.*, k.nama_kategori FROM produk p
-          LEFT JOIN kategori k ON p.id_kategori = k.id_kategori";
-if ($id_kategori > 0) {
-    $query .= " WHERE p.id_kategori = " . $id_kategori;
-}
-$query .= " ORDER BY p.id_produk ASC";
-
-$result = mysqli_query($koneksi, $query);
-$daftar_kategori = mysqli_query($koneksi, "SELECT * FROM kategori ORDER BY nama_kategori ASC");
+require __DIR__ . '/../includes/katalog.php';
 
 include __DIR__ . '/../includes/header.php';
 include __DIR__ . '/../includes/navbar.php';
@@ -31,14 +20,7 @@ include __DIR__ . '/../includes/navbar.php';
     <div class="container">
 
         <!-- Filter Kategori -->
-        <div class="mb-4 text-center">
-            <a href="<?php echo BASE_URL; ?>/public/produk.php" class="btn btn-sm <?php echo $id_kategori == 0 ? 'btn-caramel' : 'btn-outline-caramel'; ?> me-2 mb-2">Semua</a>
-            <?php if ($daftar_kategori) : while ($kat = mysqli_fetch_assoc($daftar_kategori)) : ?>
-                <a href="<?php echo BASE_URL; ?>/public/produk.php?kategori=<?php echo $kat['id_kategori']; ?>" class="btn btn-sm <?php echo $id_kategori == $kat['id_kategori'] ? 'btn-caramel' : 'btn-outline-caramel'; ?> me-2 mb-2">
-                    <?php echo htmlspecialchars($kat['nama_kategori']); ?>
-                </a>
-            <?php endwhile; endif; ?>
-        </div>
+        <?php include __DIR__ . '/../includes/filter-katalog.php'; ?>
 
         <div class="row g-4">
             <?php if ($result && mysqli_num_rows($result) > 0) : ?>
@@ -53,7 +35,7 @@ include __DIR__ . '/../includes/navbar.php';
                                 <?php endif; ?>
                                 <h5 class="card-title"><?php echo htmlspecialchars($produk['nama_produk']); ?></h5>
                                 <p class="card-text text-muted small">
-                                    <?php echo htmlspecialchars(mb_strimwidth($produk['deskripsi'] ?? '', 0, 70, '...')); ?>
+                                    <?php echo htmlspecialchars(preg_replace('/^(.{67}).{4,}$/us', '$1...', $produk['deskripsi'] ?? '')); ?>
                                 </p>
                                 <p class="product-price mb-2">Rp <?php echo number_format($produk['harga'], 0, ',', '.'); ?></p>
                                 <a href="<?php echo BASE_URL; ?>/public/detail-produk.php?id=<?php echo $produk['id_produk']; ?>" class="btn btn-outline-caramel w-100">Lihat Detail</a>
@@ -64,7 +46,7 @@ include __DIR__ . '/../includes/navbar.php';
             <?php else : ?>
                 <div class="col-12 text-center text-muted py-5">
                     <i class="bi bi-box-seam fs-1 d-block mb-2"></i>
-                    Belum ada produk tersedia.
+                    Kue tidak ditemukan. <a href="produk.php" class="btn btn-sm btn-outline-caramel ms-2">Hapus filter</a>
                 </div>
             <?php endif; ?>
         </div>

@@ -1,15 +1,37 @@
 <?php
-$page_title = "Kontak";
-$pesan_sukses = "";
-
-// Proses sederhana form kontak (tanpa simpan ke database)
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $nama = trim($_POST['nama'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $pesan = trim($_POST['pesan'] ?? '');
-
-    if ($nama != '' && $email != '' && $pesan != '') {
-        $pesan_sukses = "Terima kasih, $nama. Pesan Anda sudah kami terima dan akan segera kami balas.";
+require_once __DIR__ . '/../includes/kontak-toko.php';
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+$page_title = 'Kontak';
+$pesan_sukses = $_SESSION['kontak_sukses'] ?? '';
+unset($_SESSION['kontak_sukses']);
+$_SESSION['token_kontak'] ??= bin2hex(random_bytes(32));
+$nama = $email = $pesan = $galat = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nama = is_string($_POST['nama'] ?? null) ? trim($_POST['nama']) : '';
+    $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+    $pesan = is_string($_POST['pesan'] ?? null) ? trim($_POST['pesan']) : '';
+    if (!is_string($_POST['token'] ?? null) || !hash_equals($_SESSION['token_kontak'], $_POST['token'])) {
+        $galat = 'Formulir sudah kedaluwarsa. Periksa isinya lalu kirim kembali.';
+    } elseif (!preg_match('/^.{1,100}$/usD', $nama) || !filter_var($email, FILTER_VALIDATE_EMAIL)
+        || strlen($email) > 254 || !preg_match('/^.{1,4000}$/usD', $pesan)) {
+        $galat = 'Isi nama, email yang valid, dan pesan hingga 4.000 karakter.';
+    } else {
+        try {
+            require_once __DIR__ . '/../config/koneksi.php';
+            $stmt = $koneksi->prepare('INSERT INTO pesan_kontak (nama, email, pesan) VALUES (?, ?, ?)');
+            $stmt->bind_param('sss', $nama, $email, $pesan);
+            if (!$stmt->execute()) {
+                throw new RuntimeException('Penyimpanan gagal.');
+            }
+            $_SESSION['kontak_sukses'] = 'Pesan Anda sudah terkirim ke Hannasa.';
+            unset($_SESSION['token_kontak']);
+            header('Location: ' . BASE_URL . '/public/kontak.php', true, 303);
+            exit;
+        } catch (Throwable $error) {
+            $galat = 'Pesan belum tersimpan. Silakan coba lagi.';
+        }
     }
 }
 
@@ -31,7 +53,7 @@ include __DIR__ . '/../includes/navbar.php';
                 <div class="card-hannasa p-4 h-100">
                     <h5 class="mb-3">Informasi Kontak</h5>
                     <ul class="list-unstyled">
-                        <li class="mb-3"><i class="bi bi-whatsapp me-2 text-success"></i> 0812-6424-7270</li>
+                        <li class="mb-3"><i class="bi bi-whatsapp me-2 text-success"></i> <a href="<?= tautan_whatsapp() ?>"><?= NOMOR_TOKO ?></a></li>
                         <li class="mb-3"><i class="bi bi-envelope me-2 text-secondary"></i> info@hannasa.com</li>
                         <li class="mb-3"><i class="bi bi-geo-alt me-2 text-secondary"></i> Jl. Pandawa Desa karang Rejo Psr 2, Stabat, Sumatera Utara, Indonesia</li>
                         <li class="mb-3"><i class="bi bi-clock me-2 text-secondary"></i> Senin - Minggu, 08.00 - 20.00 WIB</li>
@@ -46,18 +68,20 @@ include __DIR__ . '/../includes/navbar.php';
                         <div class="alert alert-success alert-auto-close"><?php echo htmlspecialchars($pesan_sukses); ?></div>
                     <?php endif; ?>
 
+                    <?php if ($galat) : ?><p class="alert alert-danger" role="alert"><?= htmlspecialchars($galat) ?></p><?php endif; ?>
                     <form method="POST" action="">
+                        <input type="hidden" name="token" value="<?= $_SESSION['token_kontak'] ?>">
                         <div class="mb-3">
                             <label for="nama" class="form-label">Nama</label>
-                            <input type="text" class="form-control" id="nama" name="nama" placeholder="Nama Anda" required>
+                            <input type="text" class="form-control" id="nama" name="nama" maxlength="100" value="<?= htmlspecialchars($nama) ?>" placeholder="Nama Anda" required>
                         </div>
                         <div class="mb-3">
                             <label for="email" class="form-label">Email</label>
-                            <input type="email" class="form-control" id="email" name="email" placeholder="email@anda.com" required>
+                            <input type="email" class="form-control" id="email" name="email" maxlength="254" value="<?= htmlspecialchars($email) ?>" placeholder="email@anda.com" required>
                         </div>
                         <div class="mb-3">
                             <label for="pesan" class="form-label">Pesan</label>
-                            <textarea class="form-control" id="pesan" name="pesan" rows="4" placeholder="Tulis pesan Anda di sini..." required></textarea>
+                            <textarea class="form-control" id="pesan" name="pesan" rows="4" maxlength="4000" placeholder="Tulis pesan Anda di sini..." required><?= htmlspecialchars($pesan) ?></textarea>
                         </div>
                         <button type="submit" class="btn btn-caramel">Kirim Pesan</button>
                     </form>

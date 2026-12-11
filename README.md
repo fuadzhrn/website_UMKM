@@ -15,6 +15,7 @@ Website penjualan kue Bika Ambon & Cake Hannasa, dibangun dengan PHP Native, MyS
 
 1. Pastikan project berada di `www/nayla` dan Laragon (Apache + MySQL) sudah running.
 2. Buka `http://localhost/phpmyadmin`, lalu **Import** file `database/hannasa.sql` (otomatis membuat database `hannasa_db` beserta data dummy).
+   Untuk database yang sudah memakai fitur pembayaran dan pelacakan, impor `database/upgrade-tahap3.sql` untuk menambahkan tabel pesan kontak dan ulasan. Instalasi baru sudah mencakup kedua tabel tersebut.
 3. Akses website lewat browser:
    - `http://localhost/nayla/` (otomatis redirect ke beranda)
    - atau langsung `http://localhost/nayla/public/index.php`

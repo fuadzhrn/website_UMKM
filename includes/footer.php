@@ -7,6 +7,7 @@ if (!defined('BASE_URL')) {
     define('BASE_URL', '/nayla');
 }
 ?>
+    <?php require_once __DIR__ . '/kontak-toko.php'; ?>
     <footer class="footer-hannasa">
         <div class="container">
             <div class="row gy-4">
@@ -39,7 +40,7 @@ if (!defined('BASE_URL')) {
                 <div class="col-lg-3 col-md-6">
                     <h5>Kontak Kami</h5>
                     <ul class="list-unstyled">
-                        <li class="mb-2"><i class="bi bi-whatsapp me-2"></i>0812-6424-7270</li>
+                        <li class="mb-2"><a href="<?= tautan_whatsapp() ?>"><i class="bi bi-whatsapp me-2"></i><?= NOMOR_TOKO ?></a></li>
                         <li class="mb-2"><i class="bi bi-envelope me-2"></i>info@hannasa.com</li>
                         <li class="mb-2"><i class="bi bi-geo-alt me-2"></i>Jl. Pandawa Desa karang Rejo Psr 2, Stabat, Sumatera Utara, Indonesia</li>
                     </ul>

@@ -10,6 +10,7 @@ if (!defined('BASE_URL')) {
 $current_page = basename($_SERVER['PHP_SELF']);
 
 // Jumlah pembayaran yang menunggu verifikasi (angka notifikasi di menu)
+$jml_pesan_baru = (int) $koneksi->query('SELECT COUNT(*) FROM pesan_kontak WHERE dibaca IS NULL')->fetch_row()[0];
 $jml_perlu_verifikasi = 0;
 if (isset($koneksi)) {
     $q_verif = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM pesanan WHERE status_pembayaran = 'Menunggu Verifikasi' AND status_pesanan <> 'Dibatalkan'");
@@ -38,6 +39,10 @@ if (isset($koneksi)) {
         </a>
         <a class="nav-link <?= $current_page == 'laporan-penjualan.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/laporan-penjualan.php">
             <i class="bi bi-bar-chart"></i> Laporan Penjualan
+        </a>
+        <a class="nav-link <?= $current_page === 'pesan-masuk.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/pesan-masuk.php">
+            <i class="bi bi-envelope"></i> Pesan Masuk
+            <?php if ($jml_pesan_baru) : ?><span class="sidebar-badge" aria-label="<?= $jml_pesan_baru ?> pesan baru"><?= $jml_pesan_baru ?></span><?php endif; ?>
         </a>
         <a class="nav-link <?php echo $current_page == 'user.php' ? 'active' : ''; ?>" href="<?php echo BASE_URL; ?>/admin/user.php">
             <i class="bi bi-people"></i> Kelola User

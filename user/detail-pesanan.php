@@ -22,8 +22,11 @@ if (!$pesanan) {
 }
 
 // Produk yang dipesan
-$stmt = mysqli_prepare($koneksi, "SELECT d.*, p.gambar FROM detail_pesanan d LEFT JOIN produk p ON d.id_produk = p.id_produk WHERE d.id_pesanan = ?");
-mysqli_stmt_bind_param($stmt, "i", $id_pesanan);
+$stmt = mysqli_prepare($koneksi, "SELECT d.*, p.gambar, u.bintang, u.komentar FROM detail_pesanan d
+    LEFT JOIN produk p ON d.id_produk = p.id_produk
+    LEFT JOIN ulasan u ON u.id_produk = d.id_produk AND u.id_user = ?
+    WHERE d.id_pesanan = ?");
+mysqli_stmt_bind_param($stmt, "ii", $id_user, $id_pesanan);
 mysqli_stmt_execute($stmt);
 $result_detail = mysqli_stmt_get_result($stmt);
 $items = [];
@@ -35,6 +38,8 @@ if (($_GET['nota'] ?? '') === '1') {
     include __DIR__ . '/../includes/nota.php';
     exit;
 }
+
+$_SESSION['token_ulasan'] ??= bin2hex(random_bytes(32));
 
 // Data tracking
 $langkah = langkah_tracking($pesanan, ambil_waktu_status($koneksi, $id_pesanan));
@@ -234,7 +239,11 @@ include __DIR__ . '/../includes/header.php';
 
             <div class="col-lg-5">
                 <div class="summary-box mb-4">
-                    <h5 class="mb-3">Ringkasan Pesanan</h5>
+                    <h5 class="mb-3" id="ringkasan">Ringkasan Pesanan</h5>
+                    <?php if (isset($_SESSION['error_ulasan'])) : ?>
+                        <p class="alert alert-danger"><?= htmlspecialchars($_SESSION['error_ulasan']) ?></p>
+                        <?php unset($_SESSION['error_ulasan']); ?>
+                    <?php endif; ?>
                     <?php foreach ($items as $item) : ?>
                         <div class="d-flex align-items-center gap-3 mb-3">
                             <img src="<?php echo BASE_URL . '/' . htmlspecialchars($item['gambar'] ?? 'assets/img/produk/placeholder.jpg'); ?>" class="cart-item-img" style="width:56px;height:56px;" alt="<?php echo htmlspecialchars($item['nama_produk']); ?>" onerror="this.onerror=null; this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'">
@@ -244,6 +253,27 @@ include __DIR__ . '/../includes/header.php';
                             </div>
                             <span class="fw-semibold text-nowrap"><?php echo rupiah($item['subtotal']); ?></span>
                         </div>
+                        <?php if ($pesanan['status_pesanan'] === 'Selesai' && $item['id_produk'] !== null) : ?>
+                            <details class="mb-3">
+                                <summary class="btn btn-sm btn-outline-caramel"><?= $item['bintang'] ? 'Ubah Ulasan' : 'Beri Ulasan' ?></summary>
+                                <form class="mt-3" action="<?= BASE_URL ?>/proses/proses-ulasan.php" method="post">
+                                    <input type="hidden" name="token" value="<?= $_SESSION['token_ulasan'] ?>">
+                                    <input type="hidden" name="id_pesanan" value="<?= $id_pesanan ?>">
+                                    <input type="hidden" name="id_produk" value="<?= (int) $item['id_produk'] ?>">
+                                    <fieldset><legend class="fs-6">Bintang untuk <?= htmlspecialchars($item['nama_produk']) ?></legend>
+                                        <div class="pilih-bintang">
+                                            <?php for ($nilai = 1; $nilai <= 5; $nilai++) : ?>
+                                                <label><input type="radio" name="bintang" value="<?= $nilai ?>" <?= (int) $item['bintang'] === $nilai ? 'checked' : '' ?> required>
+                                                    <span aria-hidden="true">★</span><span class="visually-hidden"><?= $nilai ?> bintang</span></label>
+                                            <?php endfor; ?>
+                                        </div>
+                                    </fieldset>
+                                    <label class="form-label mt-2" for="komentar-<?= (int) $item['id_detail'] ?>">Komentar (opsional)</label>
+                                    <textarea class="form-control mb-2" id="komentar-<?= (int) $item['id_detail'] ?>" name="komentar" maxlength="1000" rows="2"><?= htmlspecialchars($item['komentar'] ?? '') ?></textarea>
+                                    <button class="btn btn-caramel btn-sm">Kirim Ulasan</button>
+                                </form>
+                            </details>
+                        <?php endif; ?>
                     <?php endforeach; ?>
                     <hr>
                     <div class="d-flex justify-content-between">

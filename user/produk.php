@@ -8,17 +8,7 @@ if (!isset($_SESSION['id_user']) || $_SESSION['role'] != 'user') {
 
 $page_title = "Produk";
 
-$id_kategori = isset($_GET['kategori']) ? (int) $_GET['kategori'] : 0;
-
-$query = "SELECT p.*, k.nama_kategori FROM produk p
-          LEFT JOIN kategori k ON p.id_kategori = k.id_kategori";
-if ($id_kategori > 0) {
-    $query .= " WHERE p.id_kategori = " . $id_kategori;
-}
-$query .= " ORDER BY p.id_produk ASC";
-
-$result = mysqli_query($koneksi, $query);
-$daftar_kategori = mysqli_query($koneksi, "SELECT * FROM kategori ORDER BY nama_kategori ASC");
+require __DIR__ . '/../includes/katalog.php';
 
 include __DIR__ . '/../includes/header.php';
 ?>
@@ -40,14 +30,7 @@ include __DIR__ . '/../includes/header.php';
             <?php unset($_SESSION['error_keranjang']); ?>
         <?php endif; ?>
 
-        <div class="mb-4">
-            <a href="<?php echo BASE_URL; ?>/user/produk.php" class="btn btn-sm <?php echo $id_kategori == 0 ? 'btn-caramel' : 'btn-outline-caramel'; ?> me-2 mb-2">Semua</a>
-            <?php if ($daftar_kategori) : while ($kat = mysqli_fetch_assoc($daftar_kategori)) : ?>
-                <a href="<?php echo BASE_URL; ?>/user/produk.php?kategori=<?php echo $kat['id_kategori']; ?>" class="btn btn-sm <?php echo $id_kategori == $kat['id_kategori'] ? 'btn-caramel' : 'btn-outline-caramel'; ?> me-2 mb-2">
-                    <?php echo htmlspecialchars($kat['nama_kategori']); ?>
-                </a>
-            <?php endwhile; endif; ?>
-        </div>
+        <?php include __DIR__ . '/../includes/filter-katalog.php'; ?>
 
         <div class="row g-4">
             <?php if ($result && mysqli_num_rows($result) > 0) : ?>
@@ -56,8 +39,8 @@ include __DIR__ . '/../includes/header.php';
                         <div class="card card-hannasa">
                             <img src="<?php echo BASE_URL; ?>/<?php echo htmlspecialchars($produk['gambar']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($produk['nama_produk']); ?>" onerror="this.onerror=null; this.src='<?php echo BASE_URL; ?>/assets/img/produk/placeholder.jpg'">
                             <div class="card-body">
-                                <span class="badge badge-kategori mb-2"><?php echo htmlspecialchars($produk['nama_kategori']); ?></span>
-                                <h5 class="card-title"><?php echo htmlspecialchars($produk['nama_produk']); ?></h5>
+                                <span class="badge badge-kategori mb-2"><?php echo htmlspecialchars($produk['nama_kategori'] ?? '-'); ?></span>
+                                <h5 class="card-title"><a class="text-decoration-none" href="<?= BASE_URL ?>/public/detail-produk.php?id=<?= (int) $produk['id_produk'] ?>"><?= htmlspecialchars($produk['nama_produk']) ?></a></h5>
                                 <p class="product-price mb-2">Rp <?php echo number_format($produk['harga'], 0, ',', '.'); ?></p>
                                 <p class="text-muted small mb-2">Stok: <?php echo (int) $produk['stok']; ?></p>
 
@@ -77,7 +60,7 @@ include __DIR__ . '/../includes/header.php';
                     </div>
                 <?php endwhile; ?>
             <?php else : ?>
-                <div class="col-12 text-center text-muted py-5">Belum ada produk tersedia.</div>
+                <div class="col-12 text-center text-muted py-5">Kue tidak ditemukan. <a href="produk.php" class="btn btn-sm btn-outline-caramel ms-2">Hapus filter</a></div>
             <?php endif; ?>
         </div>
     </div>
