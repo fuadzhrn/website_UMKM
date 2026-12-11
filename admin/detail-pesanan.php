@@ -95,11 +95,13 @@ include __DIR__ . '/../includes/header.php';
                         <div class="tracking-note mb-3">Cocokkan nominal dan nama pengirim pada foto dengan mutasi rekening toko sebelum menerima.</div>
 
                         <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-verifikasi.php" class="mb-2">
+                            <?= csrf_field() ?>
                             <input type="hidden" name="id_pesanan" value="<?php echo $pesanan['id_pesanan']; ?>">
                             <input type="hidden" name="aksi" value="terima">
                             <button type="submit" class="btn btn-caramel w-100"><i class="bi bi-check-circle me-1"></i> Terima Pembayaran</button>
                         </form>
                         <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-verifikasi.php">
+                            <?= csrf_field() ?>
                             <input type="hidden" name="id_pesanan" value="<?php echo $pesanan['id_pesanan']; ?>">
                             <input type="hidden" name="aksi" value="tolak">
                             <label for="alasan" class="form-label small mb-1">Alasan penolakan (wajib jika menolak)</label>
@@ -176,8 +178,8 @@ include __DIR__ . '/../includes/header.php';
                     <h5 class="mb-3">Informasi Pesanan</h5>
                     <p class="mb-1"><strong>Pelanggan:</strong> <?php echo htmlspecialchars($pesanan['nama_pelanggan']); ?></p>
                     <p class="mb-1"><strong>Email:</strong> <?php echo htmlspecialchars($pesanan['email']); ?></p>
-                    <p class="mb-1"><strong>Penerima:</strong> <?php echo htmlspecialchars($pesanan['nama_penerima']); ?> · <?php echo htmlspecialchars($pesanan['no_hp']); ?></p>
-                    <p class="mb-1"><strong>Alamat Pengiriman:</strong> <?php echo htmlspecialchars($pesanan['alamat_pengiriman']); ?></p>
+                    <p class="mb-1"><strong>Penerima:</strong> <?php echo htmlspecialchars($pesanan['nama_penerima'] ?? '—'); ?> · <?php echo htmlspecialchars($pesanan['no_hp'] ?? '—'); ?></p>
+                    <p class="mb-1"><strong>Alamat Pengiriman:</strong> <?php echo htmlspecialchars($pesanan['alamat_pengiriman'] ?? '—'); ?></p>
                     <p class="mb-1"><strong>Metode Pembayaran:</strong> <?php echo htmlspecialchars($pesanan['metode_pembayaran']); ?></p>
                     <p class="mb-1"><strong>Tanggal Pesanan:</strong> <?php echo tanggal_indo($pesanan['tanggal_pesanan']); ?> WIB</p>
                     <?php if ($status_bayar == 'Lunas') : ?>
@@ -200,6 +202,7 @@ include __DIR__ . '/../includes/header.php';
                             <div class="tracking-note small mb-3"><i class="bi bi-lock me-1"></i>Status Diproses, Dikirim, dan Selesai terkunci sampai pembayaran <strong>Lunas</strong>.</div>
                         <?php endif; ?>
                         <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-pesanan.php">
+                            <?= csrf_field() ?>
                             <input type="hidden" name="id_pesanan" value="<?php echo $pesanan['id_pesanan']; ?>">
                             <div class="mb-3">
                                 <select name="status_pesanan" class="form-select">

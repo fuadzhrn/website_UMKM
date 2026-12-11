@@ -5,10 +5,7 @@
  */
 require_once __DIR__ . '/../config/koneksi.php';
 
-if ($_SERVER['REQUEST_METHOD'] != 'POST') {
-    header("Location: " . BASE_URL . "/auth/login-user.php");
-    exit;
-}
+wajib_post_csrf('/auth/login-user.php', 'Buka kembali login pelanggan');
 
 $email = trim($_POST['email']);
 $password = $_POST['password'];
@@ -29,6 +26,7 @@ if ($user && password_verify($password, $user['password'])) {
 
     // Ganti ID session setelah login (mencegah session fixation)
     session_regenerate_id(true);
+    unset($_SESSION['csrf_token']);
 
     // Simpan data session
     $_SESSION['id_user'] = $user['id_user'];

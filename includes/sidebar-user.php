@@ -48,8 +48,9 @@ if (isset($koneksi, $_SESSION['id_user'])) {
             <i class="bi bi-person-circle"></i> Profil Saya
         </a>
         <hr class="text-secondary">
-        <a class="nav-link" href="<?php echo BASE_URL; ?>/auth/logout.php">
-            <i class="bi bi-box-arrow-right"></i> Logout
-        </a>
+        <form action="<?= BASE_URL ?>/auth/logout.php" method="post">
+            <?= csrf_field() ?>
+            <button class="nav-link logout-menu" type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button>
+        </form>
     </nav>
 </aside>

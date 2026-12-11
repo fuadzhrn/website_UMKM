@@ -63,6 +63,7 @@ include __DIR__ . '/../includes/header.php';
                     <div class="card-hannasa p-4">
                         <h5 class="mb-3">Data Pengiriman</h5>
                         <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-checkout.php">
+                            <?= csrf_field() ?>
                             <div class="mb-3">
                                 <label class="form-label">Nama Penerima</label>
                                 <input type="text" name="nama_penerima" class="form-control" value="<?php echo htmlspecialchars($data_user['nama']); ?>" required>

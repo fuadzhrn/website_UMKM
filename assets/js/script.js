@@ -8,10 +8,33 @@ document.addEventListener("DOMContentLoaded", function () {
     var sidebar = document.querySelector(".sidebar-hannasa");
 
     if (sidebarToggle && sidebar) {
+        sidebarToggle.setAttribute("aria-label", "Buka atau tutup menu");
+        sidebarToggle.setAttribute("aria-expanded", "false");
+        function tampilkanMenu(buka) {
+            sidebar.classList.toggle("show", buka);
+            sidebarToggle.setAttribute("aria-expanded", String(buka));
+        }
         sidebarToggle.addEventListener("click", function () {
-            sidebar.classList.toggle("show");
+            tampilkanMenu(!sidebar.classList.contains("show"));
+        });
+        document.addEventListener("click", function (event) {
+            if (!sidebar.contains(event.target) && !sidebarToggle.contains(event.target)) {
+                tampilkanMenu(false);
+            }
+        });
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && sidebar.classList.contains("show")) {
+                tampilkanMenu(false);
+                sidebarToggle.focus();
+            }
         });
     }
+
+    document.querySelectorAll(".pilih-bintang").forEach(function (pilihan) {
+        pilihan.addEventListener("change", function (event) {
+            pilihan.parentElement.querySelector(".skor-ulasan").textContent = event.target.value + " dari 5 bintang";
+        });
+    });
 
     // Pesan sukses (.alert-auto-close) ditampilkan sebagai toast di pojok kanan atas,
     // lalu hilang otomatis setelah beberapa detik

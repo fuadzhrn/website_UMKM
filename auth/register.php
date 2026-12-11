@@ -27,6 +27,7 @@ include __DIR__ . '/../includes/navbar.php';
         <?php endif; ?>
 
         <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-register.php">
+            <?= csrf_field() ?>
             <div class="mb-3">
                 <label for="nama" class="form-label">Nama Lengkap</label>
                 <input type="text" class="form-control" id="nama" name="nama" placeholder="Nama lengkap Anda" required>

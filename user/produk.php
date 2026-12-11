@@ -46,6 +46,7 @@ include __DIR__ . '/../includes/header.php';
 
                                 <?php if ($produk['status'] == 'tersedia' && $produk['stok'] > 0) : ?>
                                     <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-keranjang.php" class="d-flex gap-2">
+                                        <?= csrf_field() ?>
                                         <input type="hidden" name="id_produk" value="<?php echo $produk['id_produk']; ?>">
                                         <input type="number" name="jumlah" value="1" min="1" max="<?php echo $produk['stok']; ?>" class="form-control form-control-sm" style="width:70px;">
                                         <button type="submit" name="aksi" value="tambah" class="btn btn-caramel btn-sm flex-grow-1">

@@ -10,10 +10,7 @@ if (!isset($_SESSION['id_user']) || $_SESSION['role'] != 'admin') {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] != 'POST') {
-    header("Location: " . BASE_URL . "/admin/pesanan.php");
-    exit;
-}
+wajib_post_csrf('/admin/pesanan.php', 'Buka kembali pesanan');
 
 $id_pesanan = (int) $_POST['id_pesanan'];
 $status_pesanan = $_POST['status_pesanan'];

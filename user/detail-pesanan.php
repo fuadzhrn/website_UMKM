@@ -39,8 +39,6 @@ if (($_GET['nota'] ?? '') === '1') {
     exit;
 }
 
-$_SESSION['token_ulasan'] ??= bin2hex(random_bytes(32));
-
 // Data tracking
 $langkah = langkah_tracking($pesanan, ambil_waktu_status($koneksi, $id_pesanan));
 $riwayat = ambil_riwayat($koneksi, $id_pesanan);
@@ -162,6 +160,7 @@ include __DIR__ . '/../includes/header.php';
                         <?php endif; ?>
 
                         <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-pembayaran.php" enctype="multipart/form-data">
+                            <?= csrf_field() ?>
                             <input type="hidden" name="id_pesanan" value="<?php echo $pesanan['id_pesanan']; ?>">
                             <label for="bukti" class="form-label">Unggah Bukti Pembayaran</label>
                             <div class="upload-box mb-3">
@@ -191,6 +190,7 @@ include __DIR__ . '/../includes/header.php';
                                         <i class="bi bi-arrow-repeat"></i> Ganti Bukti
                                     </button>
                                     <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-pembayaran.php" enctype="multipart/form-data" class="collapse mt-3" id="formGantiBukti">
+                                        <?= csrf_field() ?>
                                         <input type="hidden" name="id_pesanan" value="<?php echo $pesanan['id_pesanan']; ?>">
                                         <input type="file" name="bukti" class="form-control mb-2" accept="image/jpeg,image/png,image/webp" data-preview="previewGanti" required>
                                         <img id="previewGanti" src="" alt="Pratinjau bukti baru" class="d-none mb-2 rounded preview-bukti">
@@ -206,7 +206,7 @@ include __DIR__ . '/../includes/header.php';
                         <div class="icon-lunas"><i class="bi bi-check-lg"></i></div>
                         <div class="isi">
                             <h5 class="mb-1">Pembayaran Lunas</h5>
-                            <span class="small"><?php echo rupiah($pesanan['total_harga']); ?> via <?php echo htmlspecialchars($pesanan['metode_pembayaran']); ?> · diverifikasi <?php echo tanggal_indo($pesanan['tanggal_verifikasi']); ?> WIB</span>
+                            <span class="small"><?php echo rupiah($pesanan['total_harga']); ?> via <?php echo htmlspecialchars($pesanan['metode_pembayaran']); ?><?php if ($pesanan['tanggal_verifikasi']) : ?> · diverifikasi <?= tanggal_indo($pesanan['tanggal_verifikasi']) ?> WIB<?php endif; ?></span>
                         </div>
                     </div>
 
@@ -257,7 +257,7 @@ include __DIR__ . '/../includes/header.php';
                             <details class="mb-3">
                                 <summary class="btn btn-sm btn-outline-caramel"><?= $item['bintang'] ? 'Ubah Ulasan' : 'Beri Ulasan' ?></summary>
                                 <form class="mt-3" action="<?= BASE_URL ?>/proses/proses-ulasan.php" method="post">
-                                    <input type="hidden" name="token" value="<?= $_SESSION['token_ulasan'] ?>">
+                                    <?= csrf_field() ?>
                                     <input type="hidden" name="id_pesanan" value="<?= $id_pesanan ?>">
                                     <input type="hidden" name="id_produk" value="<?= (int) $item['id_produk'] ?>">
                                     <fieldset><legend class="fs-6">Bintang untuk <?= htmlspecialchars($item['nama_produk']) ?></legend>
@@ -267,6 +267,7 @@ include __DIR__ . '/../includes/header.php';
                                                     <span aria-hidden="true">★</span><span class="visually-hidden"><?= $nilai ?> bintang</span></label>
                                             <?php endfor; ?>
                                         </div>
+                                        <output class="skor-ulasan small d-block" aria-live="polite"><?= $item['bintang'] ? (int) $item['bintang'] . ' dari 5 bintang' : 'Pilih jumlah bintang' ?></output>
                                     </fieldset>
                                     <label class="form-label mt-2" for="komentar-<?= (int) $item['id_detail'] ?>">Komentar (opsional)</label>
                                     <textarea class="form-control mb-2" id="komentar-<?= (int) $item['id_detail'] ?>" name="komentar" maxlength="1000" rows="2"><?= htmlspecialchars($item['komentar'] ?? '') ?></textarea>
@@ -284,8 +285,8 @@ include __DIR__ . '/../includes/header.php';
 
                 <div class="summary-box">
                     <h5 class="mb-3">Pengiriman</h5>
-                    <p class="mb-1"><strong><?php echo htmlspecialchars($pesanan['nama_penerima']); ?></strong> · <?php echo htmlspecialchars($pesanan['no_hp']); ?></p>
-                    <p class="mb-1 text-muted"><?php echo nl2br(htmlspecialchars($pesanan['alamat_pengiriman'])); ?></p>
+                    <p class="mb-1"><strong><?php echo htmlspecialchars($pesanan['nama_penerima'] ?? '—'); ?></strong> · <?php echo htmlspecialchars($pesanan['no_hp'] ?? '—'); ?></p>
+                    <p class="mb-1 text-muted"><?php echo nl2br(htmlspecialchars($pesanan['alamat_pengiriman'] ?? '—')); ?></p>
                     <p class="mb-0 text-muted">Metode bayar: <?php echo htmlspecialchars($pesanan['metode_pembayaran']); ?></p>
                 </div>
             </div>

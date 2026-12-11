@@ -11,10 +11,7 @@ if (!isset($_SESSION['id_user']) || $_SESSION['role'] != 'user') {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] != 'POST') {
-    header("Location: " . BASE_URL . "/user/checkout.php");
-    exit;
-}
+wajib_post_csrf('/user/checkout.php', 'Buka kembali checkout');
 
 $id_user = $_SESSION['id_user'];
 $nama_penerima = trim($_POST['nama_penerima']);

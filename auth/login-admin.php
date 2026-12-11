@@ -26,6 +26,7 @@ include __DIR__ . '/../includes/header.php';
         <?php endif; ?>
 
         <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-login-admin.php">
+            <?= csrf_field() ?>
             <div class="mb-3">
                 <label for="email" class="form-label">Email Admin</label>
                 <input type="email" class="form-control" id="email" name="email" placeholder="admin@hannasa.com" required>

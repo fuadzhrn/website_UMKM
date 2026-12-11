@@ -4,20 +4,12 @@ if (!isset($_SESSION['id_user']) || $_SESSION['role'] !== 'user') {
     header('Location: ' . BASE_URL . '/auth/login-user.php');
     exit;
 }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    header('Allow: POST');
-    exit;
-}
+wajib_post_csrf('/user/pesanan.php', 'Buka kembali pesanan');
 $id_pesanan = filter_input(INPUT_POST, 'id_pesanan', FILTER_VALIDATE_INT);
 $id_produk = filter_input(INPUT_POST, 'id_produk', FILTER_VALIDATE_INT);
 $bintang = filter_input(INPUT_POST, 'bintang', FILTER_VALIDATE_INT);
 $komentar = is_string($_POST['komentar'] ?? null) ? trim($_POST['komentar']) : '';
 $id_user = (int) $_SESSION['id_user'];
-if (!is_string($_POST['token'] ?? null) || !isset($_SESSION['token_ulasan']) || !hash_equals($_SESSION['token_ulasan'], $_POST['token'])) {
-    http_response_code(403);
-    exit('Silakan buka kembali detail pesanan sebelum mengirim ulasan.');
-}
 if (!$bintang || $bintang < 1 || $bintang > 5 || !preg_match('/^.{0,1000}$/usD', $komentar)) {
     $_SESSION['error_ulasan'] = 'Pilih 1 sampai 5 bintang dan tulis komentar hingga 1.000 karakter.';
 } else {

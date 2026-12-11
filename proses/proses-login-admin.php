@@ -5,10 +5,7 @@
  */
 require_once __DIR__ . '/../config/koneksi.php';
 
-if ($_SERVER['REQUEST_METHOD'] != 'POST') {
-    header("Location: " . BASE_URL . "/auth/login-admin.php");
-    exit;
-}
+wajib_post_csrf('/auth/login-admin.php', 'Buka kembali login admin');
 
 $email = trim($_POST['email']);
 $password = $_POST['password'];
@@ -23,6 +20,7 @@ $admin = mysqli_fetch_assoc($result);
 if ($admin && password_verify($password, $admin['password'])) {
     // Ganti ID session setelah login (mencegah session fixation)
     session_regenerate_id(true);
+    unset($_SESSION['csrf_token']);
 
     $_SESSION['id_user'] = $admin['id_user'];
     $_SESSION['nama'] = $admin['nama'];

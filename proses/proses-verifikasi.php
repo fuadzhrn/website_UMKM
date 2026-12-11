@@ -12,10 +12,7 @@ if (!isset($_SESSION['id_user']) || $_SESSION['role'] != 'admin') {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] != 'POST') {
-    header("Location: " . BASE_URL . "/admin/pesanan.php");
-    exit;
-}
+wajib_post_csrf('/admin/pesanan.php', 'Buka kembali verifikasi');
 
 $id_pesanan = (int) ($_POST['id_pesanan'] ?? 0);
 $aksi = $_POST['aksi'] ?? '';
@@ -70,7 +67,7 @@ if ($aksi == 'terima') {
     $update = mysqli_prepare($koneksi, "UPDATE pesanan SET status_pembayaran = 'Ditolak', catatan_pembayaran = ? WHERE id_pesanan = ?");
     mysqli_stmt_bind_param($update, "si", $alasan, $id_pesanan);
     mysqli_stmt_execute($update);
-    catat_riwayat($koneksi, $id_pesanan, $pesanan['status_pesanan'], 'Bukti pembayaran ditolak: ' . mb_strimwidth($alasan, 0, 200, '...'));
+    catat_riwayat($koneksi, $id_pesanan, $pesanan['status_pesanan'], 'Bukti pembayaran ditolak: ' . preg_replace('/^(.{197}).{4,}$/us', '$1...', $alasan));
 
     $_SESSION['msg_pesanan_admin'] = "Pembayaran " . $pesanan['kode_pesanan'] . " ditolak. Pelanggan diminta mengunggah ulang bukti.";
 }

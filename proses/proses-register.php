@@ -5,10 +5,7 @@
  */
 require_once __DIR__ . '/../config/koneksi.php';
 
-if ($_SERVER['REQUEST_METHOD'] != 'POST') {
-    header("Location: " . BASE_URL . "/auth/register.php");
-    exit;
-}
+wajib_post_csrf('/auth/register.php', 'Buka kembali pendaftaran');
 
 $nama = trim($_POST['nama']);
 $email = trim($_POST['email']);

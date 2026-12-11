@@ -8,9 +8,9 @@
  */
 $rekening_toko = [
     'Transfer Bank' => [
-        'nama'      => '[NAMA BANK]',
-        'nomor'     => '[NOMOR REKENING]',
-        'atas_nama' => '[NAMA PEMILIK REKENING]',
+        'nama'      => 'Bank Demo (simulasi)',
+        'nomor'     => '7410926385',
+        'atas_nama' => 'Hannasa Demo',
     ],
     'E-Wallet' => [
         'nama'      => '[DANA / OVO / GOPAY]',

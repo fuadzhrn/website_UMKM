@@ -5,6 +5,7 @@
  */
 require_once __DIR__ . '/../config/koneksi.php';
 
+wajib_post_csrf('/public/index.php', 'Kembali ke beranda');
 session_unset();
 session_destroy();
 

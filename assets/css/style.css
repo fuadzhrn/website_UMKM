@@ -928,3 +928,20 @@ a {
 .pilih-bintang label:has(input:checked) > span:first-of-type,
 .pilih-bintang label:has(~ label input:checked) > span:first-of-type { color: #926600; }
 .pilih-bintang input:focus-visible + span { outline: 2px solid var(--caramel); border-radius: .25rem; }
+
+.sidebar-hannasa .logout-menu { background: transparent; width: 100%; text-align: left; }
+.pengirim-pesan { background: none; border: 0; padding: .4rem 0; font: inherit; color: var(--color-caramel-dark); text-decoration: underline; }
+.pilih-bintang label { min-width: 44px; min-height: 44px; text-align: center; }
+@media (max-width: 767.98px) {
+    .sidebar-hannasa { max-height: 100dvh; overflow-y: auto; }
+    .topbar-hannasa { flex-wrap: wrap; gap: .75rem; }
+    .rekening-box { flex-wrap: wrap; gap: .5rem; }
+    .daftar-pesan thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .daftar-pesan tbody, .daftar-pesan tr { display: block; }
+    .daftar-pesan tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--cream); padding: .5rem 0; }
+    .daftar-pesan td { padding: .15rem .25rem; border: 0; overflow-wrap: anywhere; }
+    .daftar-pesan td:nth-child(2), .daftar-pesan td:nth-child(3) { grid-column: 1 / -1; }
+    .daftar-pesan td:last-child { grid-column: 2; grid-row: 1; }
+    .daftar-pesan td:nth-child(3) { font-weight: normal; font-size: .85rem; }
+    .laporan-penjualan .stat-value { overflow-wrap: anywhere; }
+}

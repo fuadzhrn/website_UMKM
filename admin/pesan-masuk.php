@@ -7,16 +7,21 @@ if (!isset($_SESSION['id_user']) || $_SESSION['role'] !== 'admin') {
 $page_title = 'Pesan Masuk';
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $pesan = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    wajib_post_csrf('/admin/pesan-masuk.php', 'Buka kembali pesan masuk');
+    $id = (int) filter_input(INPUT_POST, 'id_pesan', FILTER_VALIDATE_INT);
+    $stmt = $koneksi->prepare('UPDATE pesan_kontak SET dibaca = NOW() WHERE id_pesan = ? AND dibaca IS NULL');
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    header('Location: ' . BASE_URL . '/admin/pesan-masuk.php?id=' . $id, true, 303);
+    exit;
+}
 if (isset($_GET['id'])) {
     $stmt = $koneksi->prepare('SELECT nama, email, pesan, diterima FROM pesan_kontak WHERE id_pesan = ?');
     $stmt->bind_param('i', $id);
     $stmt->execute();
     $pesan = $stmt->get_result()->fetch_assoc();
-    if ($pesan) {
-        $stmt = $koneksi->prepare('UPDATE pesan_kontak SET dibaca = NOW() WHERE id_pesan = ? AND dibaca IS NULL');
-        $stmt->bind_param('i', $id);
-        $stmt->execute();
-    } else {
+    if (!$pesan) {
         http_response_code(404);
     }
 } else {
@@ -44,11 +49,17 @@ include __DIR__ . '/../includes/header.php';
             <?php elseif (!$daftar->num_rows) : ?>
                 <p class="text-muted mb-0">Belum ada pesan dari halaman Kontak.</p>
             <?php else : ?>
-                <div class="table-responsive"><table class="table table-hannasa align-middle">
+                <div class="table-responsive"><table class="table table-hannasa align-middle daftar-pesan">
                     <thead><tr><th>Pengirim</th><th>Cuplikan pesan</th><th>Diterima</th><th>Status</th></tr></thead>
                     <tbody><?php while ($baris = $daftar->fetch_assoc()) : ?>
                         <tr class="<?= $baris['dibaca'] === null ? 'fw-semibold' : '' ?>">
-                            <td><a href="?id=<?= (int) $baris['id_pesan'] ?>"><?= htmlspecialchars($baris['nama']) ?></a></td>
+                            <td>
+                                <form method="post" action="pesan-masuk.php">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="id_pesan" value="<?= (int) $baris['id_pesan'] ?>">
+                                    <button type="submit" class="pengirim-pesan"><?= htmlspecialchars($baris['nama']) ?></button>
+                                </form>
+                            </td>
                             <td class="text-break"><?= htmlspecialchars($baris['cuplikan']) ?></td>
                             <td><?= tanggal_indo($baris['diterima']) ?></td>
                             <td><?= $baris['dibaca'] === null ? '<span class="badge badge-gold">Baru</span>' : 'Dibaca' ?></td>

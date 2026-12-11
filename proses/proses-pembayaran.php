@@ -12,10 +12,7 @@ if (!isset($_SESSION['id_user']) || $_SESSION['role'] != 'user') {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] != 'POST') {
-    header("Location: " . BASE_URL . "/user/pesanan.php");
-    exit;
-}
+wajib_post_csrf('/user/pesanan.php', 'Buka kembali pesanan');
 
 $id_user = $_SESSION['id_user'];
 $id_pesanan = (int) ($_POST['id_pesanan'] ?? 0);

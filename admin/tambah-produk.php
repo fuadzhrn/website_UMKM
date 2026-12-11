@@ -33,6 +33,7 @@ include __DIR__ . '/../includes/header.php';
 
         <div class="card-hannasa p-4" style="max-width:700px;">
             <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-produk.php" enctype="multipart/form-data">
+                <?= csrf_field() ?>
                 <input type="hidden" name="aksi" value="tambah">
 
                 <div class="mb-3">

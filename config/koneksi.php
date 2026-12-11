@@ -42,4 +42,5 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Fungsi bantu (format rupiah, badge status, riwayat pesanan, dll)
 require_once __DIR__ . '/../includes/fungsi.php';
+require_once __DIR__ . '/../includes/csrf.php';
 ?>

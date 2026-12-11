@@ -42,6 +42,7 @@ include __DIR__ . '/../includes/header.php';
 
         <div class="card-hannasa p-4" style="max-width:700px;">
             <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-produk.php" enctype="multipart/form-data">
+                <?= csrf_field() ?>
                 <input type="hidden" name="aksi" value="edit">
                 <input type="hidden" name="id_produk" value="<?php echo $produk['id_produk']; ?>">
                 <input type="hidden" name="gambar_lama" value="<?php echo htmlspecialchars($produk['gambar']); ?>">

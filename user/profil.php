@@ -13,6 +13,7 @@ $pesan_error = "";
 
 // Proses update profil (form mengirim ke halaman ini sendiri)
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    wajib_post_csrf('/user/profil.php', 'Buka kembali profil');
     $nama = trim($_POST['nama']);
     $email = trim($_POST['email']);
     $no_hp = trim($_POST['no_hp']);
@@ -82,6 +83,7 @@ include __DIR__ . '/../includes/header.php';
 
         <div class="card-hannasa p-4" style="max-width:600px;">
             <form method="POST" action="">
+                <?= csrf_field() ?>
                 <div class="mb-3">
                     <label class="form-label">Nama Lengkap</label>
                     <input type="text" name="nama" class="form-control" value="<?php echo htmlspecialchars($data_user['nama']); ?>" required>

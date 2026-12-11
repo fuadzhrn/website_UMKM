@@ -1,18 +1,19 @@
 <?php
 require_once __DIR__ . '/../includes/kontak-toko.php';
+require_once __DIR__ . '/../includes/csrf.php';
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 $page_title = 'Kontak';
 $pesan_sukses = $_SESSION['kontak_sukses'] ?? '';
 unset($_SESSION['kontak_sukses']);
-$_SESSION['token_kontak'] ??= bin2hex(random_bytes(32));
 $nama = $email = $pesan = $galat = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nama = is_string($_POST['nama'] ?? null) ? trim($_POST['nama']) : '';
     $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
     $pesan = is_string($_POST['pesan'] ?? null) ? trim($_POST['pesan']) : '';
-    if (!is_string($_POST['token'] ?? null) || !hash_equals($_SESSION['token_kontak'], $_POST['token'])) {
+    if (!csrf_valid()) {
+        http_response_code(403);
         $galat = 'Formulir sudah kedaluwarsa. Periksa isinya lalu kirim kembali.';
     } elseif (!preg_match('/^.{1,100}$/usD', $nama) || !filter_var($email, FILTER_VALIDATE_EMAIL)
         || strlen($email) > 254 || !preg_match('/^.{1,4000}$/usD', $pesan)) {
@@ -26,7 +27,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Penyimpanan gagal.');
             }
             $_SESSION['kontak_sukses'] = 'Pesan Anda sudah terkirim ke Hannasa.';
-            unset($_SESSION['token_kontak']);
             header('Location: ' . BASE_URL . '/public/kontak.php', true, 303);
             exit;
         } catch (Throwable $error) {
@@ -65,12 +65,12 @@ include __DIR__ . '/../includes/navbar.php';
                     <h5 class="mb-3">Kirim Pesan</h5>
 
                     <?php if ($pesan_sukses) : ?>
-                        <div class="alert alert-success alert-auto-close"><?php echo htmlspecialchars($pesan_sukses); ?></div>
+                        <div class="alert alert-success" role="status"><?php echo htmlspecialchars($pesan_sukses); ?></div>
                     <?php endif; ?>
 
                     <?php if ($galat) : ?><p class="alert alert-danger" role="alert"><?= htmlspecialchars($galat) ?></p><?php endif; ?>
                     <form method="POST" action="">
-                        <input type="hidden" name="token" value="<?= $_SESSION['token_kontak'] ?>">
+                        <?= csrf_field() ?>
                         <div class="mb-3">
                             <label for="nama" class="form-label">Nama</label>
                             <input type="text" class="form-control" id="nama" name="nama" maxlength="100" value="<?= htmlspecialchars($nama) ?>" placeholder="Nama Anda" required>

@@ -10,6 +10,7 @@ $page_title = "Kelola User";
 
 // Ubah status user aktif/nonaktif langsung dari halaman ini
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['aksi']) && $_POST['aksi'] == 'ubah_status') {
+    wajib_post_csrf('/admin/user.php', 'Kembali ke pelanggan');
     $id_user_target = (int) $_POST['id_user'];
     $status_baru = $_POST['status_baru'] == 'aktif' ? 'aktif' : 'nonaktif';
 
@@ -65,7 +66,7 @@ include __DIR__ . '/../includes/header.php';
                                     <td><?php echo htmlspecialchars($u['nama']); ?></td>
                                     <td><?php echo htmlspecialchars($u['email']); ?></td>
                                     <td><?php echo htmlspecialchars($u['no_hp']); ?></td>
-                                    <td><?php echo htmlspecialchars(mb_strimwidth($u['alamat'], 0, 40, '...')); ?></td>
+                                    <td><?php echo htmlspecialchars(preg_replace('/^(.{37}).{4,}$/us', '$1...', $u['alamat'] ?? '')); ?></td>
                                     <td>
                                         <?php if ($u['status'] == 'aktif') : ?>
                                             <span class="badge bg-success">Aktif</span>
@@ -76,6 +77,7 @@ include __DIR__ . '/../includes/header.php';
                                     <td><?php echo date('d M Y', strtotime($u['created_at'])); ?></td>
                                     <td>
                                         <form method="POST" action="">
+                                            <?= csrf_field() ?>
                                             <input type="hidden" name="aksi" value="ubah_status">
                                             <input type="hidden" name="id_user" value="<?php echo $u['id_user']; ?>">
                                             <?php if ($u['status'] == 'aktif') : ?>

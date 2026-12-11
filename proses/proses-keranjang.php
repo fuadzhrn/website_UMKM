@@ -10,6 +10,8 @@ if (!isset($_SESSION['id_user']) || $_SESSION['role'] != 'user') {
     exit;
 }
 
+wajib_post_csrf('/user/keranjang.php', 'Buka kembali keranjang');
+
 $id_user = $_SESSION['id_user'];
 $aksi = $_POST['aksi'] ?? '';
 

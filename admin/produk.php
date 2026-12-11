@@ -84,6 +84,7 @@ include __DIR__ . '/../includes/header.php';
                                         <div class="d-flex gap-2">
                                             <a href="<?php echo BASE_URL; ?>/admin/edit-produk.php?id=<?php echo $produk['id_produk']; ?>" class="btn btn-sm btn-outline-caramel"><i class="bi bi-pencil-square"></i></a>
                                             <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-produk.php">
+                                                <?= csrf_field() ?>
                                                 <input type="hidden" name="id_produk" value="<?php echo $produk['id_produk']; ?>">
                                                 <input type="hidden" name="aksi" value="hapus">
                                                 <button type="submit" class="btn btn-sm btn-outline-danger btn-delete-confirm" data-confirm="Hapus produk &quot;<?php echo htmlspecialchars($produk['nama_produk']); ?>&quot;?">

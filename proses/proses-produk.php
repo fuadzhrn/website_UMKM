@@ -10,6 +10,8 @@ if (!isset($_SESSION['id_user']) || $_SESSION['role'] != 'admin') {
     exit;
 }
 
+wajib_post_csrf('/admin/produk.php', 'Buka kembali produk');
+
 $aksi = $_POST['aksi'] ?? '';
 
 /**

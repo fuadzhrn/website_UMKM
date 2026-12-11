@@ -77,6 +77,7 @@ include __DIR__ . '/../includes/header.php';
                                             <td>Rp <?php echo number_format($item['harga'], 0, ',', '.'); ?></td>
                                             <td style="width:160px;">
                                                 <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-keranjang.php" class="d-flex gap-2">
+                                                    <?= csrf_field() ?>
                                                     <input type="hidden" name="id_keranjang" value="<?php echo $item['id_keranjang']; ?>">
                                                     <input type="number" name="jumlah" value="<?php echo $item['jumlah']; ?>" min="1" max="<?php echo $item['stok']; ?>" class="form-control form-control-sm">
                                                     <button type="submit" name="aksi" value="update" class="btn btn-sm btn-outline-caramel"><i class="bi bi-arrow-repeat"></i></button>
@@ -85,6 +86,7 @@ include __DIR__ . '/../includes/header.php';
                                             <td>Rp <?php echo number_format($item['subtotal'], 0, ',', '.'); ?></td>
                                             <td>
                                                 <form method="POST" action="<?php echo BASE_URL; ?>/proses/proses-keranjang.php">
+                                                    <?= csrf_field() ?>
                                                     <input type="hidden" name="id_keranjang" value="<?php echo $item['id_keranjang']; ?>">
                                                     <button type="submit" name="aksi" value="hapus" class="btn btn-sm btn-outline-danger btn-delete-confirm" data-confirm="Hapus produk ini dari keranjang?"><i class="bi bi-trash"></i></button>
                                                 </form>
