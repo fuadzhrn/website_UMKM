@@ -29,7 +29,12 @@ $dibatalkan = $pesanan['status_pesanan'] == 'Dibatalkan';
 $stmt = mysqli_prepare($koneksi, "SELECT * FROM detail_pesanan WHERE id_pesanan = ?");
 mysqli_stmt_bind_param($stmt, "i", $id_pesanan);
 mysqli_stmt_execute($stmt);
-$q_detail = mysqli_stmt_get_result($stmt);
+$items = mysqli_stmt_get_result($stmt)->fetch_all(MYSQLI_ASSOC);
+if (($_GET['nota'] ?? '') === '1') {
+    include __DIR__ . '/../includes/nota.php';
+    exit;
+}
+
 
 $riwayat = ambil_riwayat($koneksi, $id_pesanan);
 
@@ -45,9 +50,10 @@ include __DIR__ . '/../includes/header.php';
                 <h5 class="mb-0">Detail Pesanan</h5>
                 <small class="text-muted">Kode Pesanan: <?php echo htmlspecialchars($pesanan['kode_pesanan']); ?></small>
             </div>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
                 <span class="badge badge-bayar <?php echo kelas_badge_pembayaran($status_bayar); ?>"><?php echo htmlspecialchars(label_pembayaran($status_bayar)); ?></span>
                 <span class="badge text-white <?php echo kelas_badge_status($pesanan['status_pesanan']); ?>"><?php echo htmlspecialchars($pesanan['status_pesanan']); ?></span>
+                <a class="btn btn-outline-caramel btn-sm" href="?id=<?= (int) $id_pesanan ?>&amp;nota=1"><i class="bi bi-printer me-1"></i>Cetak Nota</a>
                 <button class="btn btn-outline-caramel d-md-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
             </div>
         </div>
@@ -130,14 +136,14 @@ include __DIR__ . '/../includes/header.php';
                                 <tr><th>Produk</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th></tr>
                             </thead>
                             <tbody>
-                                <?php while ($d = mysqli_fetch_assoc($q_detail)) : ?>
+                                <?php foreach ($items as $d) : ?>
                                     <tr>
                                         <td><?php echo htmlspecialchars($d['nama_produk']); ?></td>
                                         <td><?php echo rupiah($d['harga']); ?></td>
                                         <td><?php echo $d['jumlah']; ?></td>
                                         <td><?php echo rupiah($d['subtotal']); ?></td>
                                     </tr>
-                                <?php endwhile; ?>
+                                <?php endforeach; ?>
                             </tbody>
                             <tfoot>
                                 <tr>

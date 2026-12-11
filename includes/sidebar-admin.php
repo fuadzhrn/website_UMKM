@@ -36,6 +36,9 @@ if (isset($koneksi)) {
                 <span class="sidebar-badge" title="Pembayaran menunggu verifikasi"><?php echo $jml_perlu_verifikasi; ?></span>
             <?php endif; ?>
         </a>
+        <a class="nav-link <?= $current_page == 'laporan-penjualan.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/laporan-penjualan.php">
+            <i class="bi bi-bar-chart"></i> Laporan Penjualan
+        </a>
         <a class="nav-link <?php echo $current_page == 'user.php' ? 'active' : ''; ?>" href="<?php echo BASE_URL; ?>/admin/user.php">
             <i class="bi bi-people"></i> Kelola User
         </a>

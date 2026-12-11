@@ -31,6 +31,11 @@ while ($row = mysqli_fetch_assoc($result_detail)) {
     $items[] = $row;
 }
 
+if (($_GET['nota'] ?? '') === '1') {
+    include __DIR__ . '/../includes/nota.php';
+    exit;
+}
+
 // Data tracking
 $langkah = langkah_tracking($pesanan, ambil_waktu_status($koneksi, $id_pesanan));
 $riwayat = ambil_riwayat($koneksi, $id_pesanan);
@@ -72,12 +77,13 @@ include __DIR__ . '/../includes/header.php';
                 <h5 class="mb-0 mt-1">Detail Pesanan <?php echo htmlspecialchars($pesanan['kode_pesanan']); ?></h5>
                 <small class="text-muted">Dipesan <?php echo tanggal_indo($pesanan['tanggal_pesanan']); ?> WIB · <?php echo htmlspecialchars($pesanan['metode_pembayaran']); ?></small>
             </div>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
                 <?php if ($dibatalkan) : ?>
                     <span class="badge badge-bayar text-white <?php echo kelas_badge_status('Dibatalkan'); ?>">Dibatalkan</span>
                 <?php else : ?>
                     <span class="badge badge-bayar <?php echo kelas_badge_pembayaran($status_bayar); ?>"><?php echo htmlspecialchars(label_pembayaran($status_bayar)); ?></span>
                 <?php endif; ?>
+                <a class="btn btn-outline-caramel btn-sm" href="?id=<?= (int) $id_pesanan ?>&amp;nota=1"><i class="bi bi-printer me-1"></i>Cetak Nota</a>
                 <button class="btn btn-outline-caramel d-md-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
             </div>
         </div>

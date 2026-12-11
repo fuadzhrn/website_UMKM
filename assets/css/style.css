@@ -578,7 +578,7 @@ a {
     font-weight: 700;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
     .sidebar-hannasa {
         position: fixed;
         left: -260px;
@@ -864,4 +864,44 @@ a {
     .tracking-info { display: none; }
     .tracking-circle { width: 36px; height: 36px; }
     .tracking-step::before { top: 17px; }
+}
+
+/* Laporan dan nota memakai warna, tipografi, dan kartu dashboard yang sama. */
+.laporan-penjualan .main-content { min-width: 0; }
+.grafik-harian li {
+    display: grid;
+    grid-template-columns: 7rem minmax(2rem, 1fr) minmax(7rem, auto);
+    align-items: center;
+    gap: 1rem;
+    padding: .4rem 0;
+    font-variant-numeric: tabular-nums;
+}
+.grafik-harian strong { text-align: right; }
+.lintasan-grafik, .lintasan-grafik > span {
+    display: block;
+    height: .75rem;
+    border-radius: .375rem;
+}
+.lintasan-grafik { background: var(--cream); }
+.lintasan-grafik > span { background: var(--caramel); }
+.nota-hannasa { max-width: 760px; }
+.nota-hannasa td, .laporan-penjualan td { overflow-wrap: anywhere; }
+@media (max-width: 575px) {
+    .grafik-harian li { grid-template-columns: 1fr auto; gap: .25rem .5rem; }
+    .grafik-harian .lintasan-grafik { grid-row: 2; grid-column: 1 / -1; }
+    .nota-hannasa .table { font-size: .85rem; }
+}
+@media print {
+    @page dokumen-hannasa { margin: 14mm; }
+    .laporan-penjualan, .nota-hannasa { page: dokumen-hannasa; }
+    body:has(.laporan-penjualan), body:has(.nota-hannasa) { background: white; }
+    .laporan-penjualan.dashboard-wrapper { display: block; min-height: 0; }
+    .laporan-penjualan .sidebar-hannasa { display: none; }
+    .laporan-penjualan .main-content, .nota-hannasa { width: 100%; max-width: none; margin: 0; padding: 0 !important; }
+    .laporan-penjualan .topbar-hannasa, .laporan-penjualan .stat-card,
+    .laporan-penjualan .card-hannasa, .nota-hannasa .card-hannasa { box-shadow: none; overflow: visible; transform: none; }
+    .laporan-penjualan h2, .nota-hannasa header { break-after: avoid; }
+    .grafik-harian li, .laporan-penjualan tr, .nota-hannasa tr { break-inside: avoid; }
+    .lintasan-grafik { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .nota-hannasa tfoot { display: table-row-group; }
 }
